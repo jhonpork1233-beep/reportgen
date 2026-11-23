@@ -39,6 +39,11 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
       - run: uv sync --locked
+      # Ubuntu 24.04 blocks the unprivileged user namespaces Chromium's sandbox needs, and
+      # reportgen then warns that it ran without the sandbox. Allow them so it runs sandboxed.
+      - name: Let Chromium use its sandbox
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Install Chromium
         run: uv run playwright install --only-shell ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
       - run: uv run pytest
