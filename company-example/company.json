@@ -1,0 +1,1351 @@
+{
+  "company": {
+    "name": "Nimbus Grid Technologies",
+    "legal_name": "Nimbus Grid Technologies Private Limited",
+    "founded": 2019,
+    "tagline": "Software for the grids of tomorrow",
+    "mission": "Help every utility run a cleaner, safer and more reliable grid.",
+    "values": [
+      "Safety first, for the grid and for our customers' data",
+      "Say what we know, and say what we do not",
+      "Small teams that own their work end to end",
+      "Leave the codebase better than we found it"
+    ],
+    "website": "https://nimbusgrid.example"
+  },
+  "report": {
+    "title": "People and Plan 2027",
+    "subtitle": "Who we are today, and what we will build in 2027 and 2028",
+    "prepared_by": "Adwaith Anand",
+    "prepared_for": "The Board of Directors",
+    "generated_at": "2026-11-21",
+    "currency": "INR"
+  },
+  "offices": [
+    {
+      "city": "Kochi",
+      "country": "India",
+      "opened": 2019,
+      "address": "Infopark Phase 2, Kakkanad"
+    },
+    {
+      "city": "Bengaluru",
+      "country": "India",
+      "opened": 2021,
+      "address": "Indiranagar 100 Feet Road"
+    },
+    {
+      "city": "Pune",
+      "country": "India",
+      "opened": 2022,
+      "address": "Baner Road, Balewadi"
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "opened": 2024,
+      "address": "Torstraße 140"
+    },
+    {
+      "city": "Singapore",
+      "country": "Singapore",
+      "opened": 2025,
+      "address": "71 Robinson Road"
+    }
+  ],
+  "departments": [
+    {
+      "name": "Engineering",
+      "head_id": "E001",
+      "mission": "Build the platform our customers run their grids on.",
+      "budget_2027": 70000000
+    },
+    {
+      "name": "Security",
+      "head_id": "E009",
+      "mission": "Keep customer data and our own systems out of reach of attackers.",
+      "budget_2027": 29500000
+    },
+    {
+      "name": "Product",
+      "head_id": "E014",
+      "mission": "Decide what we build next, and why it matters to the people who use it.",
+      "budget_2027": 73500000
+    },
+    {
+      "name": "Sales",
+      "head_id": "E019",
+      "mission": "Bring the platform to utilities that are ready to modernise.",
+      "budget_2027": 42000000
+    },
+    {
+      "name": "Customer Success",
+      "head_id": "E025",
+      "mission": "Make every customer successful in their first ninety days and after.",
+      "budget_2027": 84000000
+    },
+    {
+      "name": "Operations",
+      "head_id": "E031",
+      "mission": "Run the company: finance, people, legal and the offices.",
+      "budget_2027": 82000000
+    }
+  ],
+  "employees": [
+    {
+      "id": "E001",
+      "name": "Adwaith Anand",
+      "role": "Head of Engineering",
+      "department": "Engineering",
+      "location": "Berlin",
+      "joined": "2020-02-01",
+      "salary": 4200000,
+      "rating": 4.6,
+      "skills": [
+        "Kubernetes",
+        "PostgreSQL",
+        "Python"
+      ],
+      "remote": false,
+      "personal_email": "adwaith.1@example.net",
+      "certifications": [
+        "CISM",
+        "PMP"
+      ],
+      "bio": "Joined from a utility in Kerala and still answers the hard questions about how substations really work."
+    },
+    {
+      "id": "E002",
+      "name": "Meera Nair",
+      "role": "Staff Engineer",
+      "department": "Engineering",
+      "location": "Pune",
+      "joined": "2024-02-09",
+      "salary": 3510000,
+      "rating": 4.0,
+      "skills": [
+        "PostgreSQL",
+        "Python",
+        "Kafka"
+      ],
+      "remote": false,
+      "personal_email": "meera.2@example.net",
+      "manager_id": "E001"
+    },
+    {
+      "id": "E003",
+      "name": "Arjun Menon",
+      "role": "Senior Engineer",
+      "department": "Engineering",
+      "location": "Berlin",
+      "joined": "2025-07-06",
+      "salary": 5690000,
+      "rating": 3.9,
+      "skills": [
+        "Kafka",
+        "React",
+        "Go"
+      ],
+      "remote": false,
+      "personal_email": "arjun.3@example.net",
+      "manager_id": "E001"
+    },
+    {
+      "id": "E004",
+      "name": "Priya Sharma",
+      "role": "Engineer",
+      "department": "Engineering",
+      "location": "Pune",
+      "joined": "2019-08-09",
+      "salary": 6270000,
+      "rating": 3.4,
+      "skills": [
+        "Rust",
+        "PostgreSQL",
+        "React"
+      ],
+      "remote": true,
+      "personal_email": "priya.4@example.net",
+      "manager_id": "E001",
+      "certifications": [
+        "OSCP"
+      ]
+    },
+    {
+      "id": "E005",
+      "name": "Rahul Verma",
+      "role": "Engineer",
+      "department": "Engineering",
+      "location": "Kochi",
+      "joined": "2025-08-08",
+      "salary": 3120000,
+      "rating": 3.3,
+      "skills": [
+        "React",
+        "Terraform",
+        "Kafka"
+      ],
+      "remote": false,
+      "personal_email": "rahul.5@example.net",
+      "manager_id": "E001"
+    },
+    {
+      "id": "E006",
+      "name": "Ananya Iyer",
+      "role": "Site Reliability Engineer",
+      "department": "Engineering",
+      "location": "Singapore",
+      "joined": "2020-03-11",
+      "salary": 5530000,
+      "rating": 3.2,
+      "skills": [
+        "Go",
+        "Terraform",
+        "Kafka"
+      ],
+      "remote": false,
+      "personal_email": "ananya.6@example.net",
+      "manager_id": "E001"
+    },
+    {
+      "id": "E007",
+      "name": "Kiran Rao",
+      "role": "Frontend Engineer",
+      "department": "Engineering",
+      "location": "Berlin",
+      "joined": "2025-08-07",
+      "salary": 4790000,
+      "rating": 4.0,
+      "skills": [
+        "Terraform",
+        "Kubernetes",
+        "Python"
+      ],
+      "remote": false,
+      "personal_email": "kiran.7@example.net",
+      "manager_id": "E001"
+    },
+    {
+      "id": "E008",
+      "name": "Fatima Shaikh",
+      "role": "Data Engineer",
+      "department": "Engineering",
+      "location": "Bengaluru",
+      "joined": "2021-06-24",
+      "salary": 3260000,
+      "rating": 3.4,
+      "skills": [
+        "Python",
+        "Kubernetes",
+        "PostgreSQL"
+      ],
+      "remote": false,
+      "personal_email": "fatima.8@example.net",
+      "manager_id": "E001"
+    },
+    {
+      "id": "E009",
+      "name": "Vikram Singh",
+      "role": "Head of Security",
+      "department": "Security",
+      "location": "Pune",
+      "joined": "2021-12-20",
+      "salary": 5280000,
+      "rating": 3.7,
+      "skills": [
+        "SIEM",
+        "Pentesting",
+        "Cloud security"
+      ],
+      "remote": false,
+      "personal_email": "vikram.9@example.net",
+      "bio": "Joined from a utility in Kerala and still answers the hard questions about how substations really work."
+    },
+    {
+      "id": "E010",
+      "name": "Neha Kulkarni",
+      "role": "Security Engineer",
+      "department": "Security",
+      "location": "Berlin",
+      "joined": "2022-03-21",
+      "salary": 3870000,
+      "rating": 4.7,
+      "skills": [
+        "Pentesting",
+        "Cloud security",
+        "SIEM"
+      ],
+      "remote": true,
+      "personal_email": "neha.10@example.net",
+      "manager_id": "E009"
+    },
+    {
+      "id": "E011",
+      "name": "Siddharth Pillai",
+      "role": "Penetration Tester",
+      "department": "Security",
+      "location": "Pune",
+      "joined": "2025-11-10",
+      "salary": 3660000,
+      "rating": 3.5,
+      "skills": [
+        "Threat modelling",
+        "IEC 62443",
+        "Pentesting"
+      ],
+      "remote": false,
+      "personal_email": "siddharth.11@example.net",
+      "manager_id": "E009",
+      "certifications": [
+        "OSCP",
+        "CISM"
+      ],
+      "bio": "Mentors new joiners and runs the internal security capture the flag every quarter."
+    },
+    {
+      "id": "E012",
+      "name": "Divya Krishnan",
+      "role": "Security Analyst",
+      "department": "Security",
+      "location": "Pune",
+      "joined": "2022-10-28",
+      "salary": 3670000,
+      "rating": 4.2,
+      "skills": [
+        "Threat modelling",
+        "IEC 62443",
+        "Cloud security"
+      ],
+      "remote": false,
+      "personal_email": "divya.12@example.net",
+      "manager_id": "E009",
+      "certifications": [
+        "CKA"
+      ]
+    },
+    {
+      "id": "E013",
+      "name": "Rohan Das",
+      "role": "Cloud Security Engineer",
+      "department": "Security",
+      "location": "Bengaluru",
+      "joined": "2024-03-03",
+      "salary": 2640000,
+      "rating": 4.4,
+      "skills": [
+        "SIEM",
+        "Cloud security",
+        "Incident response"
+      ],
+      "remote": false,
+      "personal_email": "rohan.13@example.net",
+      "manager_id": "E009",
+      "certifications": [
+        "CISSP"
+      ],
+      "bio": "Mentors new joiners and runs the internal security capture the flag every quarter."
+    },
+    {
+      "id": "E014",
+      "name": "Aisha Khan",
+      "role": "Head of Product",
+      "department": "Product",
+      "location": "Bengaluru",
+      "joined": "2024-03-25",
+      "salary": 3820000,
+      "rating": 3.4,
+      "skills": [
+        "Analytics",
+        "User research",
+        "Figma"
+      ],
+      "remote": true,
+      "personal_email": "aisha.14@example.net",
+      "certifications": [
+        "CISSP"
+      ],
+      "bio": "Mentors new joiners and runs the internal security capture the flag every quarter."
+    },
+    {
+      "id": "E015",
+      "name": "Karthik Subramanian",
+      "role": "Product Manager",
+      "department": "Product",
+      "location": "Singapore",
+      "joined": "2021-03-16",
+      "salary": 1690000,
+      "rating": 3.9,
+      "skills": [
+        "Pricing",
+        "Roadmapping",
+        "User research"
+      ],
+      "remote": false,
+      "personal_email": "karthik.15@example.net",
+      "manager_id": "E014",
+      "certifications": [
+        "CISSP",
+        "CISM"
+      ]
+    },
+    {
+      "id": "E016",
+      "name": "Lakshmi Varma",
+      "role": "Product Designer",
+      "department": "Product",
+      "location": "Singapore",
+      "joined": "2022-11-10",
+      "salary": 6200000,
+      "rating": 4.9,
+      "skills": [
+        "User research",
+        "Pricing",
+        "Figma"
+      ],
+      "remote": false,
+      "personal_email": "lakshmi.16@example.net",
+      "manager_id": "E014"
+    },
+    {
+      "id": "E017",
+      "name": "Nikhil Joshi",
+      "role": "UX Researcher",
+      "department": "Product",
+      "location": "Singapore",
+      "joined": "2025-10-10",
+      "salary": 5480000,
+      "rating": 4.6,
+      "skills": [
+        "Roadmapping",
+        "User research",
+        "Analytics"
+      ],
+      "remote": false,
+      "personal_email": "nikhil.17@example.net",
+      "manager_id": "E014"
+    },
+    {
+      "id": "E018",
+      "name": "Sneha Patil",
+      "role": "Product Analyst",
+      "department": "Product",
+      "location": "Pune",
+      "joined": "2020-01-14",
+      "salary": 2350000,
+      "rating": 4.7,
+      "skills": [
+        "Pricing",
+        "Figma",
+        "User research"
+      ],
+      "remote": false,
+      "personal_email": "sneha.18@example.net",
+      "manager_id": "E014",
+      "bio": "Leads the weekly architecture review and keeps a notebook of every outage since 2021."
+    },
+    {
+      "id": "E019",
+      "name": "Arun Thomas",
+      "role": "Head of Sales",
+      "department": "Sales",
+      "location": "Kochi",
+      "joined": "2019-01-28",
+      "salary": 2650000,
+      "rating": 4.5,
+      "skills": [
+        "CRM",
+        "Enterprise sales",
+        "Utility sector"
+      ],
+      "remote": false,
+      "personal_email": "arun.19@example.net",
+      "certifications": [
+        "CISSP",
+        "CISM"
+      ],
+      "bio": "Mentors new joiners and runs the internal security capture the flag every quarter."
+    },
+    {
+      "id": "E020",
+      "name": "Gauri Deshpande",
+      "role": "Account Executive",
+      "department": "Sales",
+      "location": "Singapore",
+      "joined": "2024-04-11",
+      "salary": 2770000,
+      "rating": 4.7,
+      "skills": [
+        "Solution design",
+        "Utility sector",
+        "Enterprise sales"
+      ],
+      "remote": true,
+      "personal_email": "gauri.20@example.net",
+      "manager_id": "E019",
+      "certifications": [
+        "CKA",
+        "OSCP"
+      ]
+    },
+    {
+      "id": "E021",
+      "name": "Jonas Weber",
+      "role": "Account Executive",
+      "department": "Sales",
+      "location": "Berlin",
+      "joined": "2021-09-07",
+      "salary": 5570000,
+      "rating": 4.3,
+      "skills": [
+        "Utility sector",
+        "Solution design",
+        "Negotiation"
+      ],
+      "remote": false,
+      "personal_email": "jonas.21@example.net",
+      "manager_id": "E019"
+    },
+    {
+      "id": "E022",
+      "name": "Lena Fischer",
+      "role": "Sales Engineer",
+      "department": "Sales",
+      "location": "Kochi",
+      "joined": "2020-02-04",
+      "salary": 5410000,
+      "rating": 4.7,
+      "skills": [
+        "Enterprise sales",
+        "Negotiation",
+        "Solution design"
+      ],
+      "remote": false,
+      "personal_email": "lena.22@example.net",
+      "manager_id": "E019",
+      "bio": "Joined from a utility in Kerala and still answers the hard questions about how substations really work."
+    },
+    {
+      "id": "E023",
+      "name": "Wei Ling Tan",
+      "role": "Partnerships Lead",
+      "department": "Sales",
+      "location": "Pune",
+      "joined": "2021-10-21",
+      "salary": 3690000,
+      "rating": 3.9,
+      "skills": [
+        "Utility sector",
+        "CRM",
+        "Negotiation"
+      ],
+      "remote": true,
+      "personal_email": "wei.23@example.net",
+      "manager_id": "E019"
+    },
+    {
+      "id": "E024",
+      "name": "Daniel Lim",
+      "role": "Sales Development Representative",
+      "department": "Sales",
+      "location": "Berlin",
+      "joined": "2024-07-23",
+      "salary": 3520000,
+      "rating": 3.3,
+      "skills": [
+        "Negotiation",
+        "Solution design",
+        "CRM"
+      ],
+      "remote": false,
+      "personal_email": "daniel.24@example.net",
+      "manager_id": "E019",
+      "certifications": [
+        "PMP",
+        "Google UX Design"
+      ]
+    },
+    {
+      "id": "E025",
+      "name": "Sara Mathew",
+      "role": "Head of Customer Success",
+      "department": "Customer Success",
+      "location": "Singapore",
+      "joined": "2019-11-14",
+      "salary": 2300000,
+      "rating": 4.7,
+      "skills": [
+        "Onboarding",
+        "Escalations",
+        "SQL"
+      ],
+      "remote": false,
+      "personal_email": "sara.25@example.net",
+      "certifications": [
+        "CKA"
+      ],
+      "bio": "Joined from a utility in Kerala and still answers the hard questions about how substations really work."
+    },
+    {
+      "id": "E026",
+      "name": "Vivek Nambiar",
+      "role": "Customer Success Manager",
+      "department": "Customer Success",
+      "location": "Singapore",
+      "joined": "2026-02-12",
+      "salary": 1160000,
+      "rating": 3.9,
+      "skills": [
+        "Onboarding",
+        "Documentation",
+        "Escalations"
+      ],
+      "remote": false,
+      "personal_email": "vivek.26@example.net",
+      "manager_id": "E025"
+    },
+    {
+      "id": "E027",
+      "name": "Pooja Reddy",
+      "role": "Support Engineer",
+      "department": "Customer Success",
+      "location": "Pune",
+      "joined": "2026-03-16",
+      "salary": 6150000,
+      "rating": 3.6,
+      "skills": [
+        "Training",
+        "Documentation",
+        "SQL"
+      ],
+      "remote": false,
+      "personal_email": "pooja.27@example.net",
+      "manager_id": "E025"
+    },
+    {
+      "id": "E028",
+      "name": "Harish Kumar",
+      "role": "Implementation Specialist",
+      "department": "Customer Success",
+      "location": "Singapore",
+      "joined": "2026-11-07",
+      "salary": 5040000,
+      "rating": 3.9,
+      "skills": [
+        "Documentation",
+        "Escalations",
+        "Training"
+      ],
+      "remote": false,
+      "personal_email": "harish.28@example.net",
+      "manager_id": "E025",
+      "certifications": [
+        "CISSP"
+      ]
+    },
+    {
+      "id": "E029",
+      "name": "Zara Ahmed",
+      "role": "Technical Writer",
+      "department": "Customer Success",
+      "location": "Bengaluru",
+      "joined": "2025-04-20",
+      "salary": 1450000,
+      "rating": 5.0,
+      "skills": [
+        "Escalations",
+        "Documentation",
+        "Training"
+      ],
+      "remote": false,
+      "personal_email": "zara.29@example.net",
+      "manager_id": "E025"
+    },
+    {
+      "id": "E030",
+      "name": "Manoj Pillai",
+      "role": "Support Engineer",
+      "department": "Customer Success",
+      "location": "Berlin",
+      "joined": "2019-10-20",
+      "salary": 2920000,
+      "rating": 4.2,
+      "skills": [
+        "Escalations",
+        "Onboarding",
+        "Training"
+      ],
+      "remote": false,
+      "personal_email": "manoj.30@example.net",
+      "manager_id": "E025",
+      "certifications": [
+        "AWS Solutions Architect"
+      ]
+    },
+    {
+      "id": "E031",
+      "name": "Ishita Bose",
+      "role": "Chief Operating Officer",
+      "department": "Operations",
+      "location": "Bengaluru",
+      "joined": "2024-05-05",
+      "salary": 3340000,
+      "rating": 4.0,
+      "skills": [
+        "Compliance",
+        "Finance",
+        "Payroll"
+      ],
+      "remote": false,
+      "personal_email": "ishita.31@example.net",
+      "certifications": [
+        "AWS Solutions Architect",
+        "OSCP"
+      ],
+      "bio": "Mentors new joiners and runs the internal security capture the flag every quarter."
+    },
+    {
+      "id": "E032",
+      "name": "Tomás García",
+      "role": "Finance Manager",
+      "department": "Operations",
+      "location": "Pune",
+      "joined": "2025-06-13",
+      "salary": 6200000,
+      "rating": 3.7,
+      "skills": [
+        "Payroll",
+        "Hiring",
+        "Contracts"
+      ],
+      "remote": false,
+      "personal_email": "tomás.32@example.net",
+      "manager_id": "E031"
+    },
+    {
+      "id": "E033",
+      "name": "Riya Kapoor",
+      "role": "People Partner",
+      "department": "Operations",
+      "location": "Singapore",
+      "joined": "2024-07-17",
+      "salary": 3980000,
+      "rating": 3.2,
+      "skills": [
+        "Payroll",
+        "Hiring",
+        "Compliance"
+      ],
+      "remote": false,
+      "personal_email": "riya.33@example.net",
+      "manager_id": "E031",
+      "certifications": [
+        "CISSP",
+        "Google UX Design"
+      ]
+    },
+    {
+      "id": "E034",
+      "name": "Abhishek Jain",
+      "role": "Legal Counsel",
+      "department": "Operations",
+      "location": "Kochi",
+      "joined": "2022-05-20",
+      "salary": 3000000,
+      "rating": 3.4,
+      "skills": [
+        "Hiring",
+        "Compliance",
+        "Payroll"
+      ],
+      "remote": false,
+      "personal_email": "abhishek.34@example.net",
+      "manager_id": "E031",
+      "certifications": [
+        "OSCP"
+      ]
+    },
+    {
+      "id": "E035",
+      "name": "Nandana Suresh",
+      "role": "Office Manager",
+      "department": "Operations",
+      "location": "Berlin",
+      "joined": "2021-07-10",
+      "salary": 3230000,
+      "rating": 3.8,
+      "skills": [
+        "Compliance",
+        "Contracts",
+        "Hiring"
+      ],
+      "remote": false,
+      "personal_email": "nandana.35@example.net",
+      "manager_id": "E031",
+      "bio": "Mentors new joiners and runs the internal security capture the flag every quarter."
+    },
+    {
+      "id": "E036",
+      "name": "Elena Rossi",
+      "role": "Recruiter",
+      "department": "Operations",
+      "location": "Bengaluru",
+      "joined": "2026-12-15",
+      "salary": 3950000,
+      "rating": 3.9,
+      "skills": [
+        "Compliance",
+        "Payroll",
+        "Contracts"
+      ],
+      "remote": false,
+      "personal_email": "elena.36@example.net",
+      "manager_id": "E031",
+      "bio": "Built the first version of the customer portal over one long monsoon."
+    }
+  ],
+  "plan": {
+    "vision": [
+      "By the end of 2028, every utility we work with should be able to see its whole grid, predict trouble before it happens, and act on it safely from one screen.",
+      "We will get there with a better platform, a security posture our customers can audit, and a team that grows from 36 to more than a hundred people without losing what makes it work."
+    ],
+    "pillars": [
+      {
+        "name": "Platform",
+        "description": "Faster simulation, outage prediction and lower cost per site."
+      },
+      {
+        "name": "Security",
+        "description": "Zero trust, certifications and security in every team."
+      },
+      {
+        "name": "Customers",
+        "description": "Onboarding in days, not months, and a voice in the roadmap."
+      },
+      {
+        "name": "Expansion",
+        "description": "Europe and Southeast Asia, directly and through partners."
+      },
+      {
+        "name": "People",
+        "description": "Clear careers, fair pay and a graduate programme."
+      }
+    ],
+    "initiatives": [
+      {
+        "id": "I-01",
+        "name": "Grid twin 2.0",
+        "pillar": "Platform",
+        "quarter": "2027 Q1",
+        "owner_id": "E015",
+        "budget": 16735380.16,
+        "start": "2027-01-01",
+        "end": "2027-06-28",
+        "progress": 0.02,
+        "status": "At risk",
+        "dependencies": [],
+        "description": "Rebuild the digital twin engine so a utility can simulate a full district in under a minute."
+      },
+      {
+        "id": "I-02",
+        "name": "Zero trust for operators",
+        "pillar": "Security",
+        "quarter": "2027 Q1",
+        "owner_id": "E006",
+        "budget": 2401275.24,
+        "start": "2027-01-01",
+        "end": "2027-06-28",
+        "progress": 0,
+        "status": "Planned",
+        "dependencies": [
+          "I-01"
+        ],
+        "description": "Every operator session verified, every action logged, no shared accounts left anywhere."
+      },
+      {
+        "id": "I-03",
+        "name": "Self service onboarding",
+        "pillar": "Customers",
+        "quarter": "2027 Q1",
+        "owner_id": "E028",
+        "budget": 18243639.51,
+        "start": "2027-01-01",
+        "end": "2027-06-28",
+        "progress": 0.15,
+        "status": "In progress",
+        "dependencies": [
+          "I-01",
+          "I-02"
+        ],
+        "description": "A new utility connects its first feeder without a call with our team."
+      },
+      {
+        "id": "I-04",
+        "name": "Berlin data centre region",
+        "pillar": "Expansion",
+        "quarter": "2027 Q2",
+        "owner_id": "E035",
+        "budget": 24432902.1,
+        "start": "2027-04-01",
+        "end": "2027-09-28",
+        "progress": 0.66,
+        "status": "At risk",
+        "dependencies": [
+          "I-01"
+        ],
+        "description": "Host European customers' data in Germany, as their regulators require."
+      },
+      {
+        "id": "I-05",
+        "name": "Outage prediction",
+        "pillar": "Platform",
+        "quarter": "2027 Q2",
+        "owner_id": "E021",
+        "budget": 3381805.03,
+        "start": "2027-04-01",
+        "end": "2027-09-28",
+        "progress": 0.57,
+        "status": "In progress",
+        "dependencies": [],
+        "description": "Warn control rooms about likely outages six hours ahead, from weather and load data."
+      },
+      {
+        "id": "I-06",
+        "name": "SOC 2 Type II",
+        "pillar": "Security",
+        "quarter": "2027 Q2",
+        "owner_id": "E031",
+        "budget": 22363977.3,
+        "start": "2027-04-01",
+        "end": "2027-09-28",
+        "progress": 0.4,
+        "status": "In progress",
+        "dependencies": [
+          "I-02"
+        ],
+        "description": "An independent audit of our controls, renewed every year."
+      },
+      {
+        "id": "I-07",
+        "name": "Partner programme",
+        "pillar": "Expansion",
+        "quarter": "2027 Q3",
+        "owner_id": "E018",
+        "budget": 20717623.01,
+        "start": "2027-07-01",
+        "end": "2027-12-28",
+        "progress": 0.26,
+        "status": "In progress",
+        "dependencies": [
+          "I-06"
+        ],
+        "description": "Let system integrators sell and deploy the platform with our certification."
+      },
+      {
+        "id": "I-08",
+        "name": "Mobile field app",
+        "pillar": "Customers",
+        "quarter": "2027 Q3",
+        "owner_id": "E027",
+        "budget": 1552856.73,
+        "start": "2027-07-01",
+        "end": "2027-12-28",
+        "progress": 0.15,
+        "status": "In progress",
+        "dependencies": [
+          "I-01",
+          "I-02"
+        ],
+        "description": "Field crews see the same live grid picture as the control room, offline when needed."
+      },
+      {
+        "id": "I-09",
+        "name": "Cost per site down 30%",
+        "pillar": "Platform",
+        "quarter": "2027 Q3",
+        "owner_id": "E027",
+        "budget": 15161931.06,
+        "start": "2027-07-01",
+        "end": "2027-12-28",
+        "progress": 0.27,
+        "status": "In progress",
+        "dependencies": [
+          "I-04",
+          "I-05"
+        ],
+        "description": "Cheaper hosting and leaner pipelines, so small cooperatives can afford us."
+      },
+      {
+        "id": "I-10",
+        "name": "Singapore sales hub",
+        "pillar": "Expansion",
+        "quarter": "2027 Q4",
+        "owner_id": "E009",
+        "budget": 5042443.47,
+        "start": "2027-10-01",
+        "end": "2028-03-28",
+        "progress": 0.54,
+        "status": "In progress",
+        "dependencies": [
+          "I-01"
+        ],
+        "description": "A team close to the utilities of Southeast Asia."
+      },
+      {
+        "id": "I-11",
+        "name": "Security champions",
+        "pillar": "People",
+        "quarter": "2027 Q4",
+        "owner_id": "E008",
+        "budget": 4222053.58,
+        "start": "2027-10-01",
+        "end": "2028-03-28",
+        "progress": 0.27,
+        "status": "In progress",
+        "dependencies": [
+          "I-04",
+          "I-10"
+        ],
+        "description": "One trained security champion in every team by the end of 2027."
+      },
+      {
+        "id": "I-12",
+        "name": "Career framework",
+        "pillar": "People",
+        "quarter": "2027 Q4",
+        "owner_id": "E034",
+        "budget": 20176819.53,
+        "start": "2027-10-01",
+        "end": "2028-03-28",
+        "progress": 0,
+        "status": "Planned",
+        "dependencies": [
+          "I-01"
+        ],
+        "description": "Clear levels and pay bands for every role, published to everyone."
+      },
+      {
+        "id": "I-13",
+        "name": "Customer advisory board",
+        "pillar": "Customers",
+        "quarter": "2028 Q1",
+        "owner_id": "E025",
+        "budget": 19895102.54,
+        "start": "2028-01-01",
+        "end": "2028-06-28",
+        "progress": 0.25,
+        "status": "At risk",
+        "dependencies": [
+          "I-06",
+          "I-07"
+        ],
+        "description": "Twelve customers who shape the roadmap twice a year."
+      },
+      {
+        "id": "I-14",
+        "name": "IEC 62443 certification",
+        "pillar": "Security",
+        "quarter": "2028 Q1",
+        "owner_id": "E036",
+        "budget": 21390057.52,
+        "start": "2028-01-01",
+        "end": "2028-06-28",
+        "progress": 0.55,
+        "status": "At risk",
+        "dependencies": [
+          "I-09"
+        ],
+        "description": "Certify the platform against the industrial security standard utilities ask for."
+      },
+      {
+        "id": "I-15",
+        "name": "Data residency controls",
+        "pillar": "Platform",
+        "quarter": "2028 Q1",
+        "owner_id": "E002",
+        "budget": 12755661.67,
+        "start": "2028-01-01",
+        "end": "2028-06-28",
+        "progress": 1,
+        "status": "Done",
+        "dependencies": [
+          "I-09"
+        ],
+        "description": "Customers choose where every byte of their data lives."
+      },
+      {
+        "id": "I-16",
+        "name": "Graduate programme",
+        "pillar": "People",
+        "quarter": "2028 Q2",
+        "owner_id": "E017",
+        "budget": 12994165.96,
+        "start": "2028-04-01",
+        "end": "2028-09-28",
+        "progress": 0.08,
+        "status": "In progress",
+        "dependencies": [
+          "I-11",
+          "I-13"
+        ],
+        "description": "Twenty graduates a year, with a six month rotation across teams."
+      }
+    ],
+    "goals": [
+      {
+        "objective": "Utilities trust us with their most critical systems",
+        "owner_id": "E009",
+        "key_results": [
+          {
+            "metric": "Customers with zero trust enabled",
+            "current": 9,
+            "target": 40,
+            "unit": "customers"
+          },
+          {
+            "metric": "Critical findings open longer than 30 days",
+            "current": 3,
+            "target": 0,
+            "unit": "findings"
+          },
+          {
+            "metric": "Mean time to contain an incident",
+            "current": 4.5,
+            "target": 2,
+            "unit": "hours"
+          }
+        ]
+      },
+      {
+        "objective": "Every new customer is live within 30 days",
+        "owner_id": "E025",
+        "key_results": [
+          {
+            "metric": "Median days to first live feeder",
+            "current": 47,
+            "target": 30,
+            "unit": "days"
+          },
+          {
+            "metric": "Onboardings without a support call",
+            "current": 0.35,
+            "target": 0.8,
+            "unit": "share"
+          },
+          {
+            "metric": "Customer satisfaction after onboarding",
+            "current": 8.1,
+            "target": 9,
+            "unit": "out of 10"
+          }
+        ]
+      },
+      {
+        "objective": "Grow where the grid is changing fastest",
+        "owner_id": "E019",
+        "key_results": [
+          {
+            "metric": "Annual recurring revenue",
+            "current": 41.25,
+            "target": 75.0,
+            "unit": "crore INR"
+          },
+          {
+            "metric": "Customers outside India",
+            "current": 4,
+            "target": 15,
+            "unit": "customers"
+          },
+          {
+            "metric": "Partners certified",
+            "current": 2,
+            "target": 10,
+            "unit": "partners"
+          }
+        ]
+      },
+      {
+        "objective": "A platform that small cooperatives can afford",
+        "owner_id": "E001",
+        "key_results": [
+          {
+            "metric": "Hosting cost per site per month",
+            "current": 18400,
+            "target": 12880,
+            "unit": "INR"
+          },
+          {
+            "metric": "Twin simulation time for a district",
+            "current": 210,
+            "target": 60,
+            "unit": "seconds"
+          },
+          {
+            "metric": "Uptime",
+            "current": 99.82,
+            "target": 99.95,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "objective": "A place where people grow",
+        "owner_id": "E031",
+        "key_results": [
+          {
+            "metric": "Roles with a published level and pay band",
+            "current": 0.4,
+            "target": 1,
+            "unit": "share"
+          },
+          {
+            "metric": "Graduates hired",
+            "current": 6,
+            "target": 20,
+            "unit": "people"
+          },
+          {
+            "metric": "Regretted attrition",
+            "current": 0.09,
+            "target": 0.05,
+            "unit": "share"
+          }
+        ]
+      }
+    ],
+    "hiring": [
+      {
+        "department": "Engineering",
+        "planned": 14,
+        "roles": [
+          "Staff Engineer",
+          "Site Reliability Engineer",
+          "Data Engineer",
+          "Frontend Engineer"
+        ]
+      },
+      {
+        "department": "Security",
+        "planned": 6,
+        "roles": [
+          "Security Engineer",
+          "OT Security Specialist",
+          "Detection Engineer"
+        ]
+      },
+      {
+        "department": "Product",
+        "planned": 4,
+        "roles": [
+          "Product Manager",
+          "Product Designer"
+        ]
+      },
+      {
+        "department": "Sales",
+        "planned": 8,
+        "roles": [
+          "Account Executive, Europe",
+          "Account Executive, Southeast Asia",
+          "Sales Engineer"
+        ]
+      },
+      {
+        "department": "Customer Success",
+        "planned": 7,
+        "roles": [
+          "Implementation Specialist",
+          "Support Engineer",
+          "Trainer"
+        ]
+      },
+      {
+        "department": "Operations",
+        "planned": 3,
+        "roles": [
+          "Compliance Manager",
+          "Recruiter"
+        ]
+      }
+    ],
+    "projections": [
+      {
+        "year": 2026,
+        "revenue_crore": 41.25,
+        "cost_crore": 38.1,
+        "headcount": 36
+      },
+      {
+        "year": 2027,
+        "revenue_crore": 58.5,
+        "cost_crore": 49.75,
+        "headcount": 78
+      },
+      {
+        "year": 2028,
+        "revenue_crore": 82.0,
+        "cost_crore": 63.4,
+        "headcount": 104
+      },
+      {
+        "year": 2029,
+        "revenue_crore": 110.75,
+        "cost_crore": 80.2,
+        "headcount": 131
+      },
+      {
+        "year": 2030,
+        "revenue_crore": 142.0,
+        "cost_crore": 97.6,
+        "headcount": 158
+      }
+    ],
+    "risks": [
+      {
+        "risk": "A large customer delays its rollout by a year",
+        "likelihood": "Medium",
+        "impact": "High",
+        "mitigation": "No customer above 15% of revenue; phased contracts with milestone payments.",
+        "owner_id": "E019"
+      },
+      {
+        "risk": "We cannot hire senior security engineers fast enough",
+        "likelihood": "High",
+        "impact": "High",
+        "mitigation": "Security champions programme, graduate intake and a referral bonus.",
+        "owner_id": "E009"
+      },
+      {
+        "risk": "A breach at a supplier exposes customer data",
+        "likelihood": "Low",
+        "impact": "High",
+        "mitigation": "Supplier reviews every year, least privilege access and contracts with breach clauses.",
+        "owner_id": "E009"
+      },
+      {
+        "risk": "European data rules change before the Berlin region is ready",
+        "likelihood": "Medium",
+        "impact": "Medium",
+        "mitigation": "Legal review each quarter and data residency controls built first.",
+        "owner_id": "E031"
+      },
+      {
+        "risk": "Cloud costs rise faster than revenue",
+        "likelihood": "Medium",
+        "impact": "Medium",
+        "mitigation": "Cost per site target, reserved capacity and a monthly cost review.",
+        "owner_id": "E001"
+      },
+      {
+        "risk": "Key people leave during the growth phase",
+        "likelihood": "Low",
+        "impact": "High",
+        "mitigation": "Career framework, fair pay bands and a successor named for every lead.",
+        "owner_id": "E031"
+      }
+    ]
+  },
+  "metadata": {
+    "exported_by": "hr-export 3.1",
+    "export_id": "EXP-20261121-0042"
+  }
+}

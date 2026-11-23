@@ -1,0 +1,119 @@
+/* invoice: a plain Swiss invoice. Same type system as cve-report, a different document. */
+
+:root {
+  --ink: #12161f;
+  --muted: #697285;
+  --rule: #d6dae1;
+  --hair: #eceef2;
+  --accent: #1f5f8b;
+  --display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { font-family: "JetBrains Mono", monospace; font-size: 6.5pt; color: #697285; vertical-align: top; padding-top: 5mm; }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: "JetBrains Mono", monospace; font-size: 6.5pt; color: #12161f; vertical-align: top; padding-top: 5mm;
+  }
+}
+
+html {
+  font: 400 9pt/1.45 var(--display);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body { margin: 0; overflow-wrap: break-word; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.label {
+  font: 600 6.4pt/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2mm;
+}
+.lines { color: #3a4253; font-size: 8.4pt; }
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10mm;
+  padding-bottom: 7mm;
+  border-bottom: 1.6pt solid var(--ink);
+}
+.seller-name { font-weight: 700; font-stretch: 80%; font-size: 15pt; margin-bottom: 2mm; }
+.title-block { text-align: right; }
+h1 {
+  margin: 0 0 4mm;
+  font-weight: 800;
+  font-stretch: 70%;
+  font-size: 46pt;
+  line-height: 0.85;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.keys { margin: 0; display: grid; gap: 1mm; }
+.keys div { display: flex; justify-content: flex-end; gap: 4mm; }
+.keys dt { font: 500 6.6pt/1.6 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.keys dd { margin: 0; font: 600 8.4pt/1.4 var(--mono); min-width: 32mm; text-align: right; }
+.footer-blocks .keys div { justify-content: flex-start; }
+.footer-blocks .keys dt { min-width: 26mm; }
+.footer-blocks .keys dd { min-width: 0; text-align: left; }
+
+.parties {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10mm;
+  padding: 7mm 0;
+}
+.client-name { font-weight: 700; font-size: 11pt; margin-bottom: 1mm; }
+.amount-due { text-align: right; }
+.amount-due .big {
+  font-weight: 800;
+  font-stretch: 70%;
+  font-size: 30pt;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.amount-due .big span { font-size: 11pt; color: var(--muted); font-weight: 600; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+thead { display: table-header-group; }
+th {
+  text-align: left;
+  font: 600 6.3pt/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 2mm 2.5mm 2mm 0;
+  border-bottom: 0.9pt solid var(--ink);
+}
+td { padding: 2.2mm 2.5mm 2.2mm 0; border-bottom: 0.4pt solid var(--hair); vertical-align: top; }
+tr { break-inside: avoid; }
+.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 8pt; }
+th.num { font-size: 6.3pt; }
+.desc { display: block; font-weight: 600; }
+.detail { display: block; color: var(--muted); font-size: 7.8pt; white-space: pre-line; }
+
+.totals { display: flex; justify-content: flex-end; margin-top: 4mm; break-inside: avoid; }
+.totals dl { margin: 0; min-width: 78mm; }
+.totals div { display: flex; justify-content: space-between; gap: 8mm; padding: 1.6mm 0; border-bottom: 0.4pt solid var(--hair); }
+.totals dt { color: #3a4253; }
+.totals dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.totals .grand { border-top: 1.2pt solid var(--ink); border-bottom: 0; padding-top: 2.4mm; }
+.totals .grand dt, .totals .grand dd { font-weight: 800; font-size: 11pt; }
+
+.footer-blocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10mm;
+  margin-top: 12mm;
+  padding-top: 5mm;
+  border-top: 0.4pt solid var(--rule);
+  break-inside: avoid;
+}
+.note { margin-bottom: 1.6mm; color: #3a4253; white-space: pre-line; }

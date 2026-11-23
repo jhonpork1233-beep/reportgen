@@ -1,0 +1,1 @@
+{"seller": {"name": "A", "address": ["x"]}, "client": {"name": "B", "address": ["y"]}, "invoice": {"number": "INV-1", "issued": "19/11/2026", "due": "2026-12-19", "currency": "INR"}, "items": [{"description": "x", "quantity": 0, "unit_price": -5}], "tax": {"label": "GST", "rate": 18}}

@@ -1,0 +1,11 @@
+name = "invoice"
+version = "1.0.0"
+description = "Itemised invoice with optional discount, tax, payment details and notes."
+entry = "template.html"
+schema = "schema.json"
+engine = "jinja2"
+paper = "A4"
+
+[pdf]
+author = "/seller/name"
+date = "/invoice/issued"

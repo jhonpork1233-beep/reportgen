@@ -1,0 +1,1 @@
+{"seller": {"name": "A", "address": ["x"]}, "client": {"name": "B", "address": ["y"]}, "invoice": {"number": "INV-1", "issued": "2026-11-19", "due": "2026-12-19", "currency": "rupees"}, "items": []}

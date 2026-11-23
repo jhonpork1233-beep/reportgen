@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Annual security operations report",
+  "type": "object",
+  "required": ["report", "kpis", "months", "incidents", "inventory"],
+  "properties": {
+    "report": {
+      "type": "object",
+      "required": ["title", "organisation", "generated_at", "classification", "currency"],
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "classification": { "enum": ["TLP:CLEAR", "TLP:GREEN", "TLP:AMBER", "TLP:AMBER+STRICT", "TLP:RED"] },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "summary": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "kpis": {
+      "type": "object",
+      "properties": {
+        "uptime_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "detection_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "false_positive_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "patch_compliance": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "months": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "name", "events"],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["at", "system", "event", "minutes", "status"],
+              "properties": {
+                "at": { "type": "string", "format": "date-time" },
+                "minutes": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "incidents": {
+      "type": "array",
+      "uniqueItemProperties": ["id"],
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity", "status", "detected", "impact_score", "cost"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^INC-2026-[0-9]{3}$" },
+          "severity": { "enum": ["Critical", "High", "Medium", "Low"] },
+          "status": { "enum": ["Resolved", "Monitoring", "Open"] },
+          "detected": { "type": "string", "format": "date-time" },
+          "resolved": { "type": ["string", "null"], "format": "date-time" },
+          "impact_score": { "type": "number", "minimum": 0, "maximum": 10 },
+          "cost": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["item", "amount"],
+              "properties": { "amount": { "type": "number", "minimum": 0 } }
+            }
+          }
+        }
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hostname", "ip", "last_patched"],
+        "properties": {
+          "ip": { "type": "string", "format": "ipv4" },
+          "last_patched": { "type": "string", "format": "date" },
+          "risk": { "type": "number", "minimum": 0, "maximum": 10 }
+        }
+      }
+    }
+  }
+}

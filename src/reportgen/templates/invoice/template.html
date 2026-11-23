@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice {{ invoice.number }}</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/invoice.css">
+<style>
+  @page { @bottom-left { content: {{ (seller.name ~ " / Invoice " ~ invoice.number) | css_string }}; } }
+</style>
+</head>
+<body>
+{#-
+  Money is worked out in exact decimals, so 0.1 is exactly 0.1, and rounded half up to
+  cents, the way invoices round. Each line is rounded, the subtotal is the sum of the
+  printed lines, tax is worked out once on the subtotal after the discount and rounded,
+  and the total is that plus tax. So every column on the page adds up.
+-#}
+{% set ns = namespace(subtotal=0) %}
+{% for item in items %}{% set ns.subtotal = ns.subtotal + ((item.quantity | decimal) * (item.unit_price | decimal)) | round(2, "half_up") %}{% endfor %}
+{% set discount_amount = (discount.amount | decimal) if discount else 0 %}
+{% set taxable = ns.subtotal - discount_amount %}
+{% set tax_amount = (taxable * (tax.rate | decimal)) | round(2, "half_up") if tax else 0 %}
+{% set total = taxable + tax_amount %}
+
+<header class="masthead">
+  <div class="seller">
+    <p class="seller-name">{{ seller.name }}</p>
+    <p class="lines">{% for line in seller.address %}{{ line }}<br>{% endfor %}{% if seller.email %}{{ seller.email }}<br>{% endif %}{% if seller.phone %}{{ seller.phone }}<br>{% endif %}{% if seller.tax_id %}Tax ID {{ seller.tax_id }}{% endif %}</p>
+  </div>
+  <div class="title-block">
+    <h1>Invoice</h1>
+    <dl class="keys">
+      <div><dt>Number</dt><dd>{{ invoice.number }}</dd></div>
+      <div><dt>Issued</dt><dd>{{ invoice.issued | date("%d %b %Y") }}</dd></div>
+      <div><dt>Due</dt><dd>{{ invoice.due | date("%d %b %Y") }}</dd></div>
+      {% if invoice.reference %}<div><dt>Reference</dt><dd>{{ invoice.reference }}</dd></div>{% endif %}
+    </dl>
+  </div>
+</header>
+
+<section class="parties">
+  <div>
+    <p class="label">Bill to</p>
+    <p class="client-name">{{ client.name }}</p>
+    {% if client.attention %}<p class="lines">Attn. {{ client.attention }}</p>{% endif %}
+    <p class="lines">{% for line in client.address %}{{ line }}<br>{% endfor %}</p>
+  </div>
+  <div class="amount-due">
+    <p class="label">Amount due</p>
+    <p class="big">{{ total | number(2) }} <span>{{ invoice.currency }}</span></p>
+    <p class="lines">by {{ invoice.due | date("%d %B %Y") }}</p>
+  </div>
+</section>
+
+<table class="items">
+  <thead>
+    <tr><th scope="col" class="num">#</th><th scope="col">Description</th><th scope="col" class="num">Qty</th><th scope="col">Unit</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Amount ({{ invoice.currency }})</th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td class="num muted">{{ loop.index }}</td>
+      <td><span class="desc">{{ item.description }}</span>{% if item.detail %}<span class="detail">{{ item.detail }}</span>{% endif %}</td>
+      <td class="num">{{ item.quantity | number(0, exact=true) }}</td>
+      <td>{{ item.unit | default("") }}</td>
+      <td class="num">{{ item.unit_price | number(2, exact=true) }}</td>
+      <td class="num">{{ ((item.quantity | decimal) * (item.unit_price | decimal)) | round(2, "half_up") | number(2) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="totals">
+  <dl>
+    <div><dt>Subtotal</dt><dd>{{ ns.subtotal | number(2) }}</dd></div>
+    {% if discount %}<div><dt>{{ discount.label }}</dt><dd>-{{ discount.amount | number(2, exact=true) }}</dd></div>{% endif %}
+    {% if tax %}<div><dt>{{ tax.label }} {{ ((tax.rate | decimal) * 100) | number(0, exact=true) }}%</dt><dd>{{ tax_amount | number(2) }}</dd></div>{% endif %}
+    <div class="grand"><dt>Total due</dt><dd>{{ total | number(2) }} {{ invoice.currency }}</dd></div>
+  </dl>
+</div>
+
+{% if payment or notes %}
+<section class="footer-blocks">
+  {% if payment %}
+  <div>
+    <p class="label">Payment</p>
+    <dl class="keys">
+      <div><dt>Method</dt><dd>{{ payment.method }}</dd></div>
+      {% if payment.account_name %}<div><dt>Account name</dt><dd>{{ payment.account_name }}</dd></div>{% endif %}
+      {% if payment.account %}<div><dt>Account</dt><dd>{{ payment.account }}</dd></div>{% endif %}
+      {% if payment.bank_code %}<div><dt>Bank code</dt><dd>{{ payment.bank_code }}</dd></div>{% endif %}
+      {% if payment.reference %}<div><dt>Reference</dt><dd>{{ payment.reference }}</dd></div>{% endif %}
+    </dl>
+  </div>
+  {% endif %}
+  {% if notes %}
+  <div>
+    <p class="label">Notes</p>
+    {% for note in notes %}<p class="note">{{ note }}</p>{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+</body>
+</html>

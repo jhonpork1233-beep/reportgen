@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reportgen.invalid/schemas/invoice/1.0.0",
+  "title": "Invoice",
+  "type": "object",
+  "required": ["seller", "client", "invoice", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "seller": {
+      "type": "object",
+      "required": ["name", "address"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "address": { "$ref": "#/$defs/address" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "tax_id": { "type": "string", "maxLength": 40 }
+      }
+    },
+    "client": {
+      "type": "object",
+      "required": ["name", "address"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "attention": { "type": "string", "maxLength": 120 },
+        "address": { "$ref": "#/$defs/address" }
+      }
+    },
+    "invoice": {
+      "type": "object",
+      "required": ["number", "issued", "due", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9/_-]{0,39}$",
+          "errorMessage": "Use letters, digits, slashes, dashes or underscores, at most 40 characters."
+        },
+        "issued": { "type": "string", "format": "date" },
+        "due": { "type": "string", "format": "date" },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "errorMessage": "Use a three-letter ISO 4217 currency code such as INR, USD or EUR."
+        },
+        "reference": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["description", "quantity", "unit_price"],
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "detail": { "type": "string", "maxLength": 500 },
+          "quantity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+          "unit": { "type": "string", "maxLength": 30 },
+          "unit_price": { "type": "number", "minimum": 0, "maximum": 1000000000 }
+        }
+      }
+    },
+    "discount": {
+      "type": "object",
+      "required": ["label", "amount"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number", "minimum": 0 }
+      }
+    },
+    "tax": {
+      "type": "object",
+      "required": ["label", "rate"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "rate": { "type": "number", "minimum": 0, "maximum": 1, "errorMessage": "Give the tax rate as a fraction, for example 0.18 for 18%." }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": ["method"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "account_name": { "type": "string", "maxLength": 120 },
+        "account": { "type": "string", "maxLength": 60 },
+        "bank_code": { "type": "string", "maxLength": 30 },
+        "reference": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "notes": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 600 } }
+  },
+  "$defs": {
+    "address": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    }
+  }
+}

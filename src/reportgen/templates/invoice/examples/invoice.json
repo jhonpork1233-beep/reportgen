@@ -1,0 +1,57 @@
+{
+  "seller": {
+    "name": "Northwind Security Labs",
+    "address": ["14 Harbour Lane", "Bengaluru 560001", "India"],
+    "email": "billing@northwind.example"
+  },
+  "client": {
+    "name": "Example Corp",
+    "attention": "Accounts Payable",
+    "address": ["221 Market Street", "Pune 411001", "India"]
+  },
+  "invoice": {
+    "number": "INV-2026-0042",
+    "issued": "2026-11-19",
+    "due": "2026-12-19",
+    "currency": "INR",
+    "reference": "PO-7781"
+  },
+  "items": [
+    {
+      "description": "External attack surface assessment",
+      "detail": "Discovery and validation of internet-facing assets",
+      "quantity": 1,
+      "unit": "engagement",
+      "unit_price": 185000
+    },
+    {
+      "description": "Web application penetration test",
+      "detail": "Customer portal, two user roles",
+      "quantity": 6,
+      "unit": "days",
+      "unit_price": 32000
+    },
+    {
+      "description": "Retest of fixed findings",
+      "quantity": 2,
+      "unit": "days",
+      "unit_price": 28000
+    },
+    {
+      "description": "Executive readout",
+      "quantity": 1,
+      "unit": "session",
+      "unit_price": 15000
+    }
+  ],
+  "discount": { "label": "Returning client", "amount": 20000 },
+  "tax": { "label": "GST", "rate": 0.18 },
+  "payment": {
+    "method": "Bank transfer",
+    "account_name": "Northwind Security Labs",
+    "account": "000123456789",
+    "bank_code": "NWSB0000123",
+    "reference": "INV-2026-0042"
+  },
+  "notes": ["Payment is due within 30 days of the issue date.", "Thank you for your business."]
+}

@@ -1,0 +1,13 @@
+{#- Small pieces used all over the report. Imported with {% import "parts/ui.html" as ui %}. -#}
+
+{% macro badge(level) -%}
+<span class="badge sev-{{ level | lower }}">{{ level }}</span>
+{%- endmacro %}
+
+{% macro bar(value, largest) -%}
+<span class="bar"><i style="width: {{ ((100 * value / largest) | round(1)) if largest else 0 }}%"></i></span>
+{%- endmacro %}
+
+{% macro flag(value) -%}
+{% if value is sameas true %}yes{% elif value is sameas false %}no{% else %}not stated{% endif %}
+{%- endmacro %}

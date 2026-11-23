@@ -1,0 +1,14 @@
+name = "stress-annual-report"
+version = "1.0.0"
+description = "About 100 pages: every feature of reportgen at once, for a stress run by hand"
+entry = "template.html"
+schema = "schema.json"
+paper = "A4"
+outline_depth = 2
+
+[pdf]
+title = "/report/title"
+author = "/report/prepared_by"
+subject = "/report/subtitle"
+keywords = "/report/keywords"
+date = "/report/generated_at"

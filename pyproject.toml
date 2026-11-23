@@ -1,0 +1,94 @@
+[project]
+name = "reportgen"
+version = "1.0.0"
+description = "Turn an HTML report template and a JSON file into a polished, safe, reproducible PDF."
+readme = "README.md"
+authors = [
+    { name = "Adwaith Anand", email = "adwaithanand2007@gmail.com" }
+]
+requires-python = ">=3.12"
+keywords = ["pdf", "report", "jinja2", "playwright", "json-schema", "cve"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Environment :: Console",
+    "Topic :: Text Processing :: Markup :: HTML",
+]
+dependencies = [
+    "click>=8.5,<9",
+    "jinja2>=3.1.6,<3.2",
+    "jsonschema[format-nongpl]>=4.26,<5",
+    "nh3>=0.3.8,<0.4",
+    "pikepdf>=10.18,<11",
+    "playwright==1.65.2",
+    "psutil>=7.2,<8",
+    "pypdfium2>=5.15,<6",
+]
+
+[project.scripts]
+reportgen = "reportgen.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.14,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "fonttools[woff]>=4.60",
+    "hypothesis>=6.170",
+    "hypothesis-jsonschema>=0.23.2",
+    "mypy>=2.4",
+    "pypdf>=7.1",
+    "pypdfium2>=5.15",
+    "pytest>=9.2",
+    "pytest-timeout>=2.4",
+    "ruff>=0.17.5",
+    "syrupy>=7.0",
+    "types-jsonschema>=4.26.0.20261006",
+    "types-psutil>=7.2.2.20261111",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "UP", "B", "SIM", "C4", "RUF", "PTH", "S", "BLE", "RET",
+    "PT", "DTZ", "T20", "ERA", "PL", "PERF", "FURB", "LOG", "N", "A", "ARG", "TID",
+]
+ignore = [
+    "PLR0913",  # a renderer legitimately takes many options
+    "PLR2004",  # small literal limits read better inline than as constants
+    "S603",     # subprocess calls are deliberate and use fixed argument lists
+    "PLR0911",  # dispatch functions read best with one return per case
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S310", "PLR0915", "ARG001", "T20", "PT017", "PT018", "PLR0917", "E501"]
+"stress/**" = ["S101", "S108", "S310", "T20", "PLR0915", "PLR0912", "BLE001"]
+"scripts/**" = ["T20", "S310", "PLR0912", "PLR0915"]
+"src/reportgen/cli.py" = ["PLR0917", "ARG001"]  # Click passes every option; guarded() reads --json, -q and --debug
+"src/reportgen/sourcemap.py" = ["S105"]  # "token" means a JSON token, not a password
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+warn_unreachable = true
+files = ["src/reportgen"]
+
+[[tool.mypy.overrides]]
+module = ["nh3", "nh3.*", "pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+timeout = 240
+markers = [
+    "render: starts Chromium and prints real PDFs (slower)",
+    "security: attack tests with a canary file and a local listener",
+]
+filterwarnings = ["error::EncodingWarning"]

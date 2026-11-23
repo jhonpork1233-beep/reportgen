@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["name", "team", "joined", "salary", "projects"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "role": { "type": "string" },
+    "team": { "enum": ["Red", "Blue", "Green"] },
+    "joined": { "type": "string", "format": "date" },
+    "city": { "type": "string" },
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "awards": { "type": "array", "items": { "type": "string" } },
+    "projects": {
+      "type": "array",
+      "uniqueItemProperties": ["name"],
+      "items": {
+        "type": "object",
+        "required": ["name", "status", "hours"],
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "enum": ["Active", "Done", "Paused"] },
+          "hours": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "salary": { "type": "number", "minimum": 0 },
+    "bonus": { "type": "number", "minimum": 0 }
+  }
+}

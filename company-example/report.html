@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ company.name }}: {{ report.title }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 16mm 18mm 16mm;
+    @top-left { content: {{ (company.name ~ " / " ~ report.title) | css_string }}; font: 7.5pt "Segoe UI", sans-serif; color: #64748b; }
+    @top-right { content: {{ ("Prepared for " ~ report.prepared_for) | css_string }}; font: 7.5pt "Segoe UI", sans-serif; color: #64748b; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Consolas, monospace; color: #64748b; }
+  }
+  @page :first {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-right { content: none; }
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 9.6pt/1.5 "Segoe UI", "Nirmala UI", sans-serif; color: #1e293b; overflow-wrap: break-word; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #0f2a43; line-height: 1.2; }
+  .muted { color: #64748b; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mono { font-family: Consolas, monospace; }
+
+  .cover { height: 287mm; box-sizing: border-box; padding: 26mm 22mm 20mm; background: linear-gradient(160deg, #0f2a43 0%, #12466b 55%, #0f766e 100%); color: #e2f3f1; display: flex; flex-direction: column; break-after: page; }
+  .brand { font: 700 13pt "Segoe UI", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; color: #ffffff; }
+  .tag { margin: 1mm 0 0; color: #99f6e4; }
+  .cover-title { font-size: 38pt; color: #ffffff; margin: 30mm 0 4mm; }
+  .cover-sub { font-size: 13pt; color: #cbe7e4; margin: 0; max-width: 140mm; }
+  .cover-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-top: 22mm; }
+  .cover-stats div { border-top: 1.2pt solid #5eead4; padding-top: 2.5mm; }
+  .cover-stats b { display: block; font: 700 22pt Georgia, serif; color: #ffffff; }
+  .cover-stats span { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.08em; color: #99f6e4; }
+  .cover-meta { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 10mm; }
+  .cover-meta dt { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.1em; color: #99f6e4; }
+  .cover-meta dd { margin: 0.8mm 0 0; font-size: 10.5pt; color: #ffffff; }
+
+  /* Only the cover and the contents force a new page. Every other section follows on,
+     so a section that runs a little long never leaves a nearly empty page behind. */
+  .toc { break-after: page; }
+  .part { margin-top: 12mm; }
+  .part-title { font-size: 24pt; margin: 0 0 5mm; padding-bottom: 2mm; border-bottom: 2pt solid #0f766e; }
+  /* A heading, and the short line under it, always stay with what follows. */
+  h1, h2, h3, h4 { break-after: avoid; }
+  h1 + p, h2 + p, h3 + p, h2 + blockquote { break-after: avoid; }
+  h2 { font-size: 15pt; margin: 7mm 0 2.5mm; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 2mm; padding: 1.3mm 0; }
+  .toc li.sub { padding-left: 7mm; font-size: 9pt; color: #334155; }
+  .toc a { color: inherit; text-decoration: none; }
+  .toc .dots { flex: 1; border-bottom: 0.8pt dotted #94a3b8; min-width: 6mm; }
+  .toc .pg { font-family: Consolas, monospace; min-width: 8mm; text-align: right; }
+
+  blockquote.mission { margin: 0 0 5mm; padding: 4mm 6mm; background: #f0fdfa; border-left: 3pt solid #0f766e; font: italic 13pt Georgia, serif; color: #0f2a43; }
+  ul.values { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+  ul.values li { margin-bottom: 1.5mm; break-inside: avoid; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 2mm 0 5mm; font-size: 8.6pt; }
+  th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; border-bottom: 1.2pt solid #0f2a43; padding: 1.6mm 2mm 1.6mm 0; }
+  td { border-bottom: 0.4pt solid #e2e8f0; padding: 1.5mm 2mm 1.5mm 0; vertical-align: top; overflow-wrap: anywhere; }
+  tr { break-inside: avoid; }
+  tr.total { break-before: avoid; }  /* the totals row stays with the rows above it */
+  tr.total td { font-weight: 700; border-top: 1pt solid #0f2a43; border-bottom: none; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: 0.6pt solid #cbd5e1; border-radius: 1.5mm; padding: 3mm 3.5mm; break-inside: avoid; }
+  .card.lead { grid-column: 1 / -1; background: #f8fafc; border-color: #0f766e; }
+  .card h4 { margin: 0; font: 700 10.5pt "Segoe UI", sans-serif; color: #0f2a43; }
+  .card .role { margin: 0.5mm 0 1.5mm; color: #0f766e; font-weight: 600; font-size: 8.8pt; }
+  .card p { margin: 1mm 0; font-size: 8.6pt; }
+  .chip { display: inline-block; padding: 0.2mm 1.8mm; margin: 0.6mm 1mm 0 0; border-radius: 3mm; background: #e0f2fe; color: #075985; font-size: 7.4pt; }
+  .chip.cert { background: #fef3c7; color: #92400e; }
+
+  .pillars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 3mm 0 6mm; }
+  .pillar { border-top: 3pt solid #0f766e; background: #f8fafc; padding: 2.5mm; font-size: 8.4pt; }
+  .pillar b { display: block; font: 700 10pt Georgia, serif; color: #0f2a43; }
+  .pillar small { display: block; margin-top: 1.5mm; color: #64748b; }
+
+  .initiative { border: 0.6pt solid #cbd5e1; border-left: 3pt solid #12466b; padding: 3mm 4mm; margin: 0 0 3mm; break-inside: avoid; }
+  .initiative .top { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+  .initiative h4 { margin: 0; font: 700 10.5pt "Segoe UI", sans-serif; color: #0f2a43; }
+  .initiative .id { font-family: Consolas, monospace; color: #64748b; margin-right: 2mm; }
+  .initiative p { margin: 1.2mm 0; }
+  .facts { display: grid; grid-template-columns: 1.2fr 1.6fr 1fr 1.4fr; gap: 2mm; font-size: 8.2pt; margin-top: 1.5mm; }
+  .facts span { display: block; font-size: 6.8pt; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+  .status { font-size: 7.2pt; font-weight: 700; padding: 0.3mm 2mm; border-radius: 3mm; white-space: nowrap; }
+  .status-planned { background: #e2e8f0; color: #334155; }
+  .status-in-progress { background: #dbeafe; color: #1e40af; }
+  .status-at-risk { background: #fee2e2; color: #991b1b; }
+  .status-done { background: #dcfce7; color: #166534; }
+  .bar { display: block; height: 2.2mm; background: #e2e8f0; border-radius: 1mm; margin-top: 1mm; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #0f766e; }
+  .level { font-weight: 700; }
+  .level-High { color: #b91c1c; }
+  .level-Medium { color: #b45309; }
+  .level-Low { color: #15803d; }
+  .budget { display: flex; gap: 6mm; margin: 2mm 0 4mm; padding: 3mm 4mm; background: #f0fdfa; border: 0.6pt solid #99f6e4; }
+  .budget div b { display: block; font: 700 13pt Georgia, serif; color: #0f2a43; }
+  .budget div span { font-size: 7.2pt; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+</style>
+</head>
+<body>
+{#- Small helpers used across the report. -#}
+{% macro person(id) -%}
+{%- set p = employees | selectattr("id", "equalto", id) | first -%}
+{{ p.name }}
+{%- endmacro %}
+{% macro bar(fraction) -%}
+<span class="bar"><i style="width: {{ ([fraction, 1] | min) * 100 }}%"></i></span>
+{%- endmacro %}
+
+{% set planned_hires = plan.hiring | sum(attribute="planned") %}
+
+{#- Cover -#}
+<section class="cover">
+  <p class="brand">{{ company.name }}</p>
+  <p class="tag">{{ company.tagline }}</p>
+  <h1 class="cover-title" data-bookmark="Cover">{{ report.title }}</h1>
+  <p class="cover-sub">{{ report.subtitle }}</p>
+  <div class="cover-stats">
+    <div><b>{{ employees | length }}</b><span>people</span></div>
+    <div><b>{{ departments | length }}</b><span>departments</span></div>
+    <div><b>{{ offices | length }}</b><span>offices</span></div>
+    <div><b>{{ plan.initiatives | length }}</b><span>initiatives</span></div>
+    <div><b>{{ planned_hires }}</b><span>planned hires</span></div>
+  </div>
+  <dl class="cover-meta">
+    <div><dt>Prepared by</dt><dd>{{ report.prepared_by }}</dd></div>
+    <div><dt>Prepared for</dt><dd>{{ report.prepared_for }}</dd></div>
+    <div><dt>Date</dt><dd>{{ report.generated_at | date }}</dd></div>
+    <div><dt>Website</dt><dd>{{ company.website }}</dd></div>
+  </dl>
+</section>
+
+{#- Contents: page numbers come from page_of(), filled in after the first print. -#}
+<nav class="toc">
+  <h1 class="part-title">Contents</h1>
+  <ol>
+    <li><a href="#overview">Company at a glance</a><span class="dots"></span><span class="pg">{{ page_of("overview") }}</span></li>
+    <li><a href="#people">People directory</a><span class="dots"></span><span class="pg">{{ page_of("people") }}</span></li>
+    <li><a href="#teams">The teams</a><span class="dots"></span><span class="pg">{{ page_of("teams") }}</span></li>
+    {% for d in departments %}
+    <li class="sub"><a href="#team {{ d.name }}">{{ d.name }}</a><span class="dots"></span><span class="pg">{{ page_of("team " ~ d.name) }}</span></li>
+    {% endfor %}
+    <li><a href="#plan">The plan for 2027 and 2028</a><span class="dots"></span><span class="pg">{{ page_of("plan") }}</span></li>
+    <li class="sub"><a href="#roadmap">Roadmap</a><span class="dots"></span><span class="pg">{{ page_of("roadmap") }}</span></li>
+    <li class="sub"><a href="#goals">Goals</a><span class="dots"></span><span class="pg">{{ page_of("goals") }}</span></li>
+    <li class="sub"><a href="#hiring">Hiring plan</a><span class="dots"></span><span class="pg">{{ page_of("hiring") }}</span></li>
+    <li class="sub"><a href="#outlook">Five year outlook</a><span class="dots"></span><span class="pg">{{ page_of("outlook") }}</span></li>
+    <li class="sub"><a href="#risks">Risks</a><span class="dots"></span><span class="pg">{{ page_of("risks") }}</span></li>
+  </ol>
+</nav>
+
+{#- 1. Company at a glance -#}
+<section class="part">
+  <h1 id="overview" class="part-title">Company at a glance</h1>
+  <blockquote class="mission">{{ company.mission }}</blockquote>
+  <p>{{ company.legal_name }} was founded in {{ company.founded }}. Today it has {{ employees | length }} people in {{ offices | length }} offices across {{ offices | map(attribute="country") | unique | list | length }} countries.</p>
+
+  <h2>What we value</h2>
+  <ul class="values">{% for value in company.values %}<li>{{ value }}</li>{% endfor %}</ul>
+
+  <h2>Offices</h2>
+  <table>
+    <colgroup><col style="width: 26mm"><col style="width: 24mm"><col style="width: 16mm"><col><col style="width: 16mm"></colgroup>
+    <thead><tr><th>City</th><th>Country</th><th class="num">Opened</th><th>Address</th><th class="num">People</th></tr></thead>
+    <tbody>
+      {% for o in offices %}
+      <tr><td>{{ o.city }}</td><td>{{ o.country }}</td><td class="num">{{ o.opened }}</td><td>{{ o.address }}</td><td class="num">{{ employees | selectattr("location", "equalto", o.city) | list | length }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Departments</h2>
+  <table>
+    <colgroup><col style="width: 30mm"><col style="width: 34mm"><col style="width: 14mm"><col style="width: 30mm"><col style="width: 30mm"><col></colgroup>
+    <thead><tr><th>Department</th><th>Head</th><th class="num">People</th><th class="num">Payroll 2026 ({{ report.currency }})</th><th class="num">Budget 2027 ({{ report.currency }})</th><th>Mission</th></tr></thead>
+    <tbody>
+      {% for d in departments %}
+      {% set team = employees | selectattr("department", "equalto", d.name) | list %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td>{{ person(d.head_id) }}</td>
+        <td class="num">{{ team | length }}</td>
+        <td class="num">{{ team | sum(attribute="salary") | number(0) }}</td>
+        <td class="num">{{ d.budget_2027 | number(0) }}</td>
+        <td>{{ d.mission }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="total">
+        <td>All</td><td></td>
+        <td class="num">{{ employees | length }}</td>
+        <td class="num">{{ employees | sum(attribute="salary") | number(0) }}</td>
+        <td class="num">{{ departments | sum(attribute="budget_2027") | number(0) }}</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+{#- 2. People directory, grouped by department -#}
+<section class="part">
+  <h1 id="people" class="part-title">People directory</h1>
+  <p class="muted">Everyone at {{ company.name }}, by department. Personal contact details are kept out of this report.</p>
+  {% for group in employees | groupby("department") %}
+  <h3>{{ group.grouper }} <span class="muted">({{ group.list | length }})</span></h3>
+  <table>
+    <colgroup><col style="width: 12mm"><col style="width: 34mm"><col style="width: 40mm"><col style="width: 21mm"><col style="width: 18mm"><col><col style="width: 11mm"><col style="width: 14mm"></colgroup>
+    <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Office</th><th>Joined</th><th>Skills</th><th class="num">Rating</th><th>Works</th></tr></thead>
+    <tbody>
+      {% for e in group.list | sort(attribute="name") %}
+      <tr>
+        <td class="mono">{{ e.id }}</td>
+        <td>{{ e.name }}</td>
+        <td>{{ e.role }}</td>
+        <td>{{ e.location }}</td>
+        <td>{{ e.joined | date("%b %Y") }}</td>
+        <td>{{ e.skills | join(", ") }}</td>
+        <td class="num">{{ e.rating | number(1) }}</td>
+        <td>{% if e.remote %}Remote{% else %}Office{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</section>
+
+{#- 3. The teams: the head first, then everyone else -#}
+<section class="part">
+  <h1 id="teams" class="part-title">The teams</h1>
+  {% for d in departments %}
+  {% set team = employees | selectattr("department", "equalto", d.name) | list %}
+  <section id="team {{ d.name }}">
+    <h2>{{ d.name }}</h2>
+    <p class="muted">{{ d.mission }}</p>
+    <div class="cards">
+      {% for e in team %}
+      <div class="card{{ ' lead' if e.id == d.head_id else '' }}">
+        <h4>{{ e.name }}</h4>
+        <p class="role">{{ e.role }}, {{ e.location }}{% if e.remote %} (remote){% endif %}</p>
+        {% if e.manager_id %}<p class="muted">Reports to {{ person(e.manager_id) }}. Joined {{ e.joined | date("%d %B %Y") }}.</p>
+        {% else %}<p class="muted">Leads {{ d.name }}. Joined {{ e.joined | date("%d %B %Y") }}.</p>{% endif %}
+        {% if e.bio %}<p>{{ e.bio }}</p>{% endif %}
+        <p>{% for skill in e.skills %}<span class="chip">{{ skill }}</span>{% endfor %}{% if e.certifications %}{% for cert in e.certifications %}<span class="chip cert">{{ cert }}</span>{% endfor %}{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</section>
+
+{#- 4. The plan -#}
+<section class="part">
+  <h1 id="plan" class="part-title">The plan for 2027 and 2028</h1>
+  {% for paragraph in plan.vision %}<p style="font-size: 11pt">{{ paragraph }}</p>{% endfor %}
+
+  <h2>Five pillars</h2>
+  <div class="pillars">
+    {% for p in plan.pillars %}
+    {% set work = plan.initiatives | selectattr("pillar", "equalto", p.name) | list %}
+    {% set money = namespace(total=(0 | decimal)) %}
+    {% for i in work %}{% set money.total = money.total + (i.budget | decimal) %}{% endfor %}
+    <div class="pillar"><b>{{ p.name }}</b>{{ p.description }}<small>{{ work | length }} initiatives, {{ money.total | number(0) }} {{ report.currency }}</small></div>
+    {% endfor %}
+  </div>
+
+  {% set spend = namespace(total=(0 | decimal)) %}
+  {% for i in plan.initiatives %}{% set spend.total = spend.total + (i.budget | decimal) %}{% endfor %}
+  <div class="budget">
+    <div><b>{{ spend.total | number(2) }}</b><span>Total planned budget ({{ report.currency }}), exact sum of every initiative</span></div>
+    <div><b>{{ plan.initiatives | selectattr("status", "equalto", "At risk") | list | length }}</b><span>initiatives at risk</span></div>
+    <div><b>{{ planned_hires }}</b><span>new people by the end of 2028</span></div>
+  </div>
+
+  <h2 id="roadmap">Roadmap</h2>
+  {% for quarter in plan.initiatives | groupby("quarter") %}
+  {% set q = namespace(total=(0 | decimal)) %}
+  {% for i in quarter.list %}{% set q.total = q.total + (i.budget | decimal) %}{% endfor %}
+  <h3>{{ quarter.grouper }} <span class="muted">({{ quarter.list | length }} initiatives, {{ q.total | number(2) }} {{ report.currency }})</span></h3>
+  {% for i in quarter.list %}
+  <div class="initiative">
+    <div class="top">
+      <h4><span class="id">{{ i.id }}</span>{{ i.name }}</h4>
+      <span class="status status-{{ i.status | lower | replace(' ', '-') }}">{{ i.status }}</span>
+    </div>
+    <p>{{ i.description }}</p>
+    <div class="facts">
+      <div><span>Pillar</span>{{ i.pillar }}</div>
+      <div><span>Owner</span>{{ person(i.owner_id) }}</div>
+      <div><span>Budget ({{ report.currency }})</span>{{ i.budget | number(2, exact=true) }}</div>
+      <div><span>When</span>{{ i.start | date("%d %b %Y") }} to {{ i.end | date("%d %b %Y") }}</div>
+    </div>
+    <p class="muted" style="margin-top: 2mm">Progress {{ i.progress | percent(0) }}%{% if i.dependencies %}. Depends on {{ i.dependencies | join(", ") }}{% endif %}.</p>
+    {{ bar(i.progress) }}
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
+
+{#- 5. Goals -#}
+<section class="part">
+  <h1 id="goals" class="part-title">Goals</h1>
+  <p class="muted">Each goal has an owner and three measures: where we are today and where we want to be by the end of 2028.</p>
+  {% for g in plan.goals %}
+  <h2>{{ loop.index }}. {{ g.objective }}</h2>
+  <p class="muted">Owner: {{ person(g.owner_id) }}</p>
+  <table>
+    <colgroup><col><col style="width: 24mm"><col style="width: 24mm"><col style="width: 26mm"><col style="width: 22mm"></colgroup>
+    <thead><tr><th>Measure</th><th class="num">Today</th><th class="num">Target</th><th>Unit</th><th>Direction</th></tr></thead>
+    <tbody>
+      {% for kr in g.key_results %}
+      <tr>
+        <td>{{ kr.metric }}</td>
+        <td class="num">{{ kr.current }}</td>
+        <td class="num">{{ kr.target }}</td>
+        <td>{{ kr.unit }}</td>
+        <td>{% if kr.target < kr.current %}down{% elif kr.target > kr.current %}up{% else %}hold{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</section>
+
+{#- 6. Hiring plan -#}
+<section class="part">
+  <h1 id="hiring" class="part-title">Hiring plan</h1>
+  <table>
+    <colgroup><col style="width: 34mm"><col style="width: 18mm"><col style="width: 20mm"><col style="width: 22mm"><col></colgroup>
+    <thead><tr><th>Department</th><th class="num">Today</th><th class="num">To hire</th><th class="num">End of 2028</th><th>Roles</th></tr></thead>
+    <tbody>
+      {% for h in plan.hiring %}
+      {% set today = employees | selectattr("department", "equalto", h.department) | list | length %}
+      <tr><td>{{ h.department }}</td><td class="num">{{ today }}</td><td class="num">{{ h.planned }}</td><td class="num">{{ today + h.planned }}</td><td>{{ h.roles | join(", ") }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>All</td><td class="num">{{ employees | length }}</td><td class="num">{{ planned_hires }}</td><td class="num">{{ (employees | length) + planned_hires }}</td><td></td></tr>
+    </tbody>
+  </table>
+
+  {#- 7. Five year outlook -#}
+  <h1 id="outlook" class="part-title" style="margin-top: 10mm">Five year outlook</h1>
+  {% set top = plan.projections | map(attribute="revenue_crore") | max %}
+  <table>
+    <colgroup><col style="width: 14mm"><col style="width: 24mm"><col style="width: 24mm"><col style="width: 24mm"><col style="width: 20mm"><col style="width: 20mm"><col></colgroup>
+    <thead><tr><th>Year</th><th class="num">Revenue (crore)</th><th class="num">Cost (crore)</th><th class="num">Margin (crore)</th><th class="num">Growth</th><th class="num">People</th><th>Revenue</th></tr></thead>
+    <tbody>
+      {% for p in plan.projections %}
+      <tr>
+        <td>{{ p.year }}</td>
+        <td class="num">{{ p.revenue_crore }}</td>
+        <td class="num">{{ p.cost_crore }}</td>
+        <td class="num">{{ ((p.revenue_crore | decimal) - (p.cost_crore | decimal)) | number(2) }}</td>
+        <td class="num">{% if loop.previtem %}{{ ((p.revenue_crore - loop.previtem.revenue_crore) / loop.previtem.revenue_crore) | percent(1) }}%{% else %}n/a{% endif %}</td>
+        <td class="num">{{ p.headcount }}</td>
+        <td>{{ bar(p.revenue_crore / top) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">2026 is the current year. Later years are the plan, not a promise.</p>
+</section>
+
+{#- 8. Risks -#}
+<section class="part">
+  <h1 id="risks" class="part-title">Risks</h1>
+  <table>
+    <colgroup><col style="width: 52mm"><col style="width: 20mm"><col style="width: 16mm"><col><col style="width: 30mm"></colgroup>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>What we do about it</th><th>Owner</th></tr></thead>
+    <tbody>
+      {% for r in plan.risks %}
+      <tr>
+        <td>{{ r.risk }}</td>
+        <td class="level level-{{ r.likelihood }}">{{ r.likelihood }}</td>
+        <td class="level level-{{ r.impact }}">{{ r.impact }}</td>
+        <td>{{ r.mitigation }}</td>
+        <td>{{ person(r.owner_id) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Prepared by {{ report.prepared_by }} on {{ report.generated_at | date }}. Every number in this report is printed as it appears in the data, and every total is worked out from it.</p>
+</section>
+</body>
+</html>

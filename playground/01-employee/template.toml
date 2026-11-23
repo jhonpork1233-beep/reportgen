@@ -1,0 +1,6 @@
+name = "employee"
+version = "1.0.0"
+description = "A two page employee record: profile, projects and pay."
+
+[pdf]
+title = "/name"

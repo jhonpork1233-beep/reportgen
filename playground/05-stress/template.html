@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ report.title }}</title>
+{% import "parts/ui.html" as ui %}
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 15mm 18mm 15mm;
+    @top-left { content: {{ report.title | css_string }}; font: 7pt "Segoe UI", sans-serif; color: #5b6475; }
+    @top-right { content: {{ report.classification | css_string }}; font: 600 7pt Consolas, monospace; color: #b42318; }
+    @bottom-left { content: {{ report.organisation.name | css_string }}; font: 7pt "Segoe UI", sans-serif; color: #5b6475; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Consolas, monospace; color: #5b6475; }
+  }
+  @page :first {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font: 9.3pt/1.45 "Segoe UI", "Nirmala UI", "Microsoft YaHei", "Yu Gothic", "Segoe UI Emoji", sans-serif;
+    color: #1c2333;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 { font-family: "Segoe UI", sans-serif; color: #0f1b2d; }
+  .mono, code { font-family: Consolas, "Courier New", monospace; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: #6b7385; }
+
+  .cover {
+    height: 287mm;
+    box-sizing: border-box;
+    padding: 30mm 22mm 20mm;
+    background: #0f1b2d;
+    color: #eef2f8;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+  .cover .org { font-size: 11pt; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb3ff; margin: 0; }
+  .cover .org span { text-transform: none; letter-spacing: 0; margin-left: 3mm; color: #c9d6ef; }
+  .cover-title { color: #ffffff; font-size: 30pt; line-height: 1.1; margin: 14mm 0 5mm; }
+  .cover-sub { font-size: 12pt; color: #c9d6ef; margin: 0 0 16mm; max-width: 150mm; }
+  .cover-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 10mm; margin: 0; }
+  .cover-meta dt { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.1em; color: #8fb3ff; }
+  .cover-meta dd { margin: 1mm 0 0; font-size: 10.5pt; }
+  .cover-stats { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .cover-stats div { border-top: 1pt solid #3d5a8a; padding-top: 3mm; }
+  .cover-stats b { display: block; font-size: 20pt; color: #ffffff; }
+  .cover-stats span { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.08em; color: #8fb3ff; }
+
+  .part-title { font-size: 22pt; margin: 0 0 6mm; padding-bottom: 2mm; border-bottom: 1.5pt solid #0f1b2d; }
+  .part { break-before: page; }
+  h2.sub { font-size: 12pt; margin: 7mm 0 3mm; }
+
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 2mm; padding: 0.9mm 0; }
+  .toc li.lvl1 { font-weight: 700; margin-top: 2.2mm; font-size: 10pt; }
+  .toc li.lvl2 { padding-left: 6mm; font-size: 8.6pt; }
+  .toc a { color: inherit; text-decoration: none; }
+  .toc .t { flex: 0 1 auto; min-width: 0; }
+  .toc .dots { flex: 1 1 auto; min-width: 6mm; border-bottom: 0.8pt dotted #9aa3b2; }
+  .toc .pg { flex: 0 0 auto; min-width: 8mm; text-align: right; font-family: Consolas, monospace; }
+  .toc .code { font-family: Consolas, monospace; color: #3d5a8a; margin-right: 1.5mm; }
+
+  .lede { font-size: 10.5pt; max-width: 165mm; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 6mm 0; }
+  .kpis div { border: 0.6pt solid #d5dbe6; padding: 3mm; }
+  .kpis b { display: block; font-size: 15pt; color: #0f1b2d; font-family: Consolas, monospace; }
+  .kpis span { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7385; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 2mm 0 4mm; }
+  th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7385; border-bottom: 1pt solid #0f1b2d; padding: 1.5mm 1.5mm 1.5mm 0; }
+  td { border-bottom: 0.4pt solid #e1e5ec; padding: 1.3mm 1.5mm 1.3mm 0; vertical-align: top; overflow-wrap: anywhere; }
+  tr { break-inside: avoid; }
+  td.wrap { overflow-wrap: anywhere; font-size: 7pt; }
+
+  .badge { display: inline-block; padding: 0.3mm 1.6mm; font-size: 7pt; font-weight: 700; color: #fff; background: #6b7385; border-radius: 1mm; }
+  .sev-critical { background: #b42318; }
+  .sev-high { background: #d9480f; }
+  .sev-medium { background: #a16207; }
+  .sev-low { background: #2f6aa3; }
+  .legend { font-size: 8.5pt; color: #3a4253; }
+  .bar { display: block; height: 3mm; background: #eef1f6; }
+  .bar i { display: block; height: 100%; background: #3d5a8a; }
+
+  .month { break-before: page; }
+  .month:first-of-type { break-before: auto; }
+  .month h2 { font-size: 15pt; margin: 0 0 1mm; }
+  .events { font-size: 7.8pt; }
+
+  .incident { break-before: page; }
+  .incident h2 { font-size: 15pt; margin: 1mm 0 3mm; line-height: 1.2; }
+  .incident .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1pt solid #0f1b2d; padding-bottom: 1.5mm; }
+  .incident .head .id { font-family: Consolas, monospace; font-size: 10pt; color: #3d5a8a; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 4mm; margin: 2mm 0 3mm; font-size: 8.4pt; }
+  .facts dt { font-size: 6.8pt; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7385; }
+  .facts dd { margin: 0.5mm 0 0; }
+  .incident h3 { font-size: 9.5pt; margin: 2.5mm 0 0.8mm; text-transform: uppercase; letter-spacing: 0.05em; color: #3d5a8a; }
+  .prose { white-space: pre-line; margin: 0 0 2mm; }
+  .incident table { font-size: 7.8pt; }
+  blockquote { margin: 2mm 0; padding: 2mm 4mm; border-left: 2pt solid #8fb3ff; background: #f3f6fb; font-size: 10pt; }
+  .notes { font-size: 8.4pt; color: #3a4253; }
+  .tags { font-size: 7.5pt; color: #6b7385; }
+
+  .costs td, .costs th { font-size: 8.2pt; }
+  .costs tr.subtotal td { font-weight: 700; border-bottom: 1pt solid #0f1b2d; }
+  .costs tr.grand td { font-weight: 800; font-size: 10pt; border-bottom: 2pt solid #0f1b2d; }
+
+  .inventory { font-size: 7.2pt; }
+  .inventory td { padding-top: 0.9mm; padding-bottom: 0.9mm; }
+
+  .glossary dt { font-weight: 700; margin-top: 3mm; }
+  .glossary dt span { font-weight: 400; margin-left: 3mm; color: #3d5a8a; font-size: 11pt; }
+  .glossary dd { margin: 0.5mm 0 0; }
+  .values td:first-child { font-family: Consolas, monospace; color: #3d5a8a; }
+  pre { font-size: 7.5pt; background: #f3f6fb; padding: 3mm; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+{#- Numbers worked out once and used in several places. -#}
+{% set severities = ["Critical", "High", "Medium", "Low"] %}
+{% set total = incidents | length %}
+{% set counts = {
+  "Critical": incidents | selectattr("severity", "equalto", "Critical") | list | length,
+  "High": incidents | selectattr("severity", "equalto", "High") | list | length,
+  "Medium": incidents | selectattr("severity", "equalto", "Medium") | list | length,
+  "Low": incidents | selectattr("severity", "equalto", "Low") | list | length,
+} %}
+{% set other = total - counts["Critical"] - counts["High"] - counts["Medium"] - counts["Low"] %}
+{% set open_count = incidents | selectattr("status", "equalto", "Open") | list | length %}
+{% set ev = namespace(count=0, minutes=0) %}
+{% for m in months %}
+  {% set ev.count = ev.count + (m.events | length) %}
+  {% set ev.minutes = ev.minutes + (m.events | sum(attribute="minutes")) %}
+{% endfor %}
+
+{#- 1. Cover -#}
+<section class="cover">
+  <p class="org">{{ report.organisation.name }}<span lang="ml">{{ report.organisation.name_local }}</span></p>
+  <h1 class="cover-title" data-bookmark="Cover">{{ report.title }}</h1>
+  <p class="cover-sub">{{ report.subtitle }}</p>
+  <dl class="cover-meta">
+    <div><dt>Prepared by</dt><dd>{{ report.prepared_by }}</dd></div>
+    <div><dt>Prepared for</dt><dd>{{ report.prepared_for }}</dd></div>
+    <div><dt>Date</dt><dd>{{ report.generated_at | date("%d %B %Y, %H:%M") }}</dd></div>
+    <div><dt>Distribution</dt><dd>{{ report.classification }}</dd></div>
+  </dl>
+  <div class="cover-stats">
+    <div><b>{{ total }}</b><span>incidents</span></div>
+    <div><b>{{ ev.count }}</b><span>routine events</span></div>
+    <div><b>{{ inventory | length }}</b><span>assets</span></div>
+    <div><b>{{ kpis.uptime_percent }}%</b><span>uptime</span></div>
+  </div>
+</section>
+
+{#- 2. Contents. Every number comes from page_of(), filled in after the first print. -#}
+<nav class="toc">
+  <h1 id="contents" class="part-title">Contents</h1>
+  <ol>
+    <li class="lvl1"><a class="t" href="#summary">Executive summary</a><span class="dots"></span><span class="pg">{{ page_of("summary") }}</span></li>
+    <li class="lvl1"><a class="t" href="#operations">Monthly operations</a><span class="dots"></span><span class="pg">{{ page_of("operations") }}</span></li>
+    {% for m in months %}
+    <li class="lvl2"><a class="t" href="#month {{ m.key }}">{{ m.name }}</a><span class="dots"></span><span class="pg">{{ page_of("month " ~ m.key) }}</span></li>
+    {% endfor %}
+    <li class="lvl1"><a class="t" href="#incidents">Incident dossiers</a><span class="dots"></span><span class="pg">{{ page_of("incidents") }}</span></li>
+    {% for i in incidents %}
+    <li class="lvl2"><a class="t" href="#incident {{ i.id }}"><span class="code">{{ i.id }}</span>{{ i.title }}</a><span class="dots"></span><span class="pg">{{ page_of("incident " ~ i.id) }}</span></li>
+    {% endfor %}
+    <li class="lvl1"><a class="t" href="#costs">Cost summary</a><span class="dots"></span><span class="pg">{{ page_of("costs") }}</span></li>
+    <li class="lvl1"><a class="t" href="#inventory">Asset inventory</a><span class="dots"></span><span class="pg">{{ page_of("inventory") }}</span></li>
+    <li class="lvl1"><a class="t" href="#glossary">Glossary</a><span class="dots"></span><span class="pg">{{ page_of("glossary") }}</span></li>
+    <li class="lvl1"><a class="t" href="#values">Values exactly as written</a><span class="dots"></span><span class="pg">{{ page_of("values") }}</span></li>
+  </ol>
+</nav>
+
+{#- 3. Executive summary -#}
+<section class="part">
+  <h1 id="summary" class="part-title">Executive summary</h1>
+  {% for paragraph in report.summary %}<p class="lede">{{ paragraph }}</p>{% endfor %}
+
+  <div class="kpis">
+    <div><b>{{ kpis.uptime_percent }}%</b><span>uptime, as reported</span></div>
+    <div><b>{{ kpis.mean_time_to_respond_hours }} h</b><span>mean time to respond</span></div>
+    <div><b>{{ kpis.events_processed | number(0) }}</b><span>events processed by the SIEM</span></div>
+    <div><b>{{ kpis.detection_coverage | percent(1) }}%</b><span>detection coverage</span></div>
+    <div><b>{{ kpis.false_positive_rate | percent(2) }}%</b><span>false positive rate</span></div>
+    <div><b>{{ kpis.patch_compliance | percent(1) }}%</b><span>patch compliance</span></div>
+  </div>
+
+  <h2 class="sub">Incidents by severity</h2>
+  {% include "parts/legend.html" %}
+  <table class="dist">
+    <colgroup><col style="width: 28mm"><col style="width: 14mm"><col></colgroup>
+    <tbody>
+      {% for s in severities %}
+      <tr><td>{{ ui.badge(s) }}</td><td class="num">{{ counts[s] }}</td><td>{{ ui.bar(counts[s], total) }}</td></tr>
+      {% endfor %}
+      {% if other %}
+      <tr><td><span class="badge">Other</span></td><td class="num">{{ other }}</td><td>{{ ui.bar(other, total) }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p>{{ open_count }} incident{{ "s" if open_count != 1 else "" }} still open. Routine events took {{ ev.minutes | number(0) }} minutes of analyst time across {{ ev.count }} events.</p>
+
+  <h2 class="sub">The 15 incidents with the highest impact</h2>
+  <table class="top">
+    <colgroup><col style="width: 8mm"><col style="width: 27mm"><col><col style="width: 20mm"><col style="width: 14mm"><col style="width: 12mm"></colgroup>
+    <thead><tr><th class="num">#</th><th>Incident</th><th>Title</th><th>Severity</th><th class="num">Impact</th><th class="num">Page</th></tr></thead>
+    <tbody>
+      {% for i in (incidents | sort(attribute="impact_score", reverse=true))[:15] %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td class="mono">{{ i.id }}</td>
+        <td>{{ i.title }}</td>
+        <td>{{ ui.badge(i.severity) }}</td>
+        <td class="num">{{ i.impact_score | number(1) }}</td>
+        <td class="num">{{ page_of("incident " ~ i.id) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{#- 4. Monthly operations: one page per month, a table of every routine event. -#}
+<section class="part">
+  <h1 id="operations" class="part-title">Monthly operations</h1>
+  <p class="lede">Every routine event the operations team handled, month by month. Times are local to the site that raised the event.</p>
+  {% for m in months %}
+  <section class="month">
+    <h2 id="month {{ m.key }}">{{ m.name }}</h2>
+    <p class="muted">{{ m.summary }} Total analyst time: {{ m.events | sum(attribute="minutes") }} minutes.</p>
+    <table class="events">
+      <colgroup><col style="width: 15mm"><col style="width: 11mm"><col style="width: 30mm"><col><col style="width: 42mm"><col style="width: 13mm"><col style="width: 18mm"></colgroup>
+      <thead><tr><th>Date</th><th>Time</th><th>System</th><th>Event</th><th>Analyst</th><th class="num">Min.</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for e in m.events %}
+        <tr>
+          <td>{{ e.at | date("%d %b") }}</td>
+          <td class="mono">{{ e.at[11:16] }}</td>
+          <td class="mono">{{ e.system }}</td>
+          <td>{{ e.event }}</td>
+          <td>{{ e.analyst }}</td>
+          <td class="num">{{ e.minutes }}</td>
+          <td>{{ e.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+</section>
+
+{#- 5. Incident dossiers: one or two pages each. -#}
+<section class="part">
+  <h1 id="incidents" class="part-title">Incident dossiers</h1>
+  <p class="lede">Each of the {{ total }} incidents on its own page, in the order they were opened.</p>
+  {% for i in incidents %}
+  {% set cost = namespace(total=(0 | decimal)) %}
+  {% for c in i.cost %}{% set cost.total = cost.total + (c.amount | decimal) %}{% endfor %}
+  <article class="incident" id="incident {{ i.id }}">
+    <div class="head"><span class="id">{{ i.id }}</span>{{ ui.badge(i.severity) }}</div>
+    <h2 data-bookmark="{{ i.id }}  {{ i.title }}">{{ i.title }}</h2>
+
+    <dl class="facts">
+      <div><dt>Status</dt><dd>{{ i.status }}</dd></div>
+      <div><dt>Detected</dt><dd>{{ i.detected | date("%d %b %Y, %H:%M") }}</dd></div>
+      <div><dt>Resolved</dt><dd>{% if i.resolved %}{{ i.resolved | date("%d %b %Y, %H:%M") }}{% else %}<span class="muted">not yet</span>{% endif %}</dd></div>
+      <div><dt>Owner</dt><dd>{{ i.owner }}</dd></div>
+      <div><dt>Impact</dt><dd>{{ i.impact_score | number(1) }} of 10 {{ ui.bar(i.impact_score, 10) }}</dd></div>
+      <div><dt>Contained</dt><dd>{{ ui.flag(i.contained) }}</dd></div>
+      <div><dt>Customer impact</dt><dd>{{ ui.flag(i.customer_impact) }}</dd></div>
+      <div><dt>Cost</dt><dd>{{ cost.total | round(2, "half_up") | number(2) }} {{ report.currency }}</dd></div>
+    </dl>
+
+    <h3>What happened</h3>
+    {% for paragraph in i.description %}<p class="prose">{{ paragraph }}</p>{% endfor %}
+    {% if i.quote %}<blockquote lang="{{ i.quote.lang }}" dir="{{ 'rtl' if i.quote.rtl else 'ltr' }}">{{ i.quote.text }}</blockquote>{% endif %}
+
+    <h3>Timeline</h3>
+    <table>
+      <colgroup><col style="width: 30mm"><col style="width: 52mm"><col></colgroup>
+      <thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
+      <tbody>
+        {% for t in i.timeline %}<tr><td>{{ t.at | date("%d %b, %H:%M") }}</td><td>{{ t.actor }}</td><td>{{ t.action }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Affected assets</h3>
+    <table>
+      <colgroup><col style="width: 52mm"><col style="width: 24mm"><col style="width: 22mm"><col></colgroup>
+      <thead><tr><th>Host</th><th>Address</th><th>Role</th><th>Evidence fingerprint</th></tr></thead>
+      <tbody>
+        {% for a in i.assets %}<tr><td class="mono wrap">{{ a.hostname }}</td><td class="mono">{{ a.ip }}</td><td>{{ a.role }}</td><td class="mono wrap">{{ a.fingerprint }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Cost, line by line</h3>
+    <table>
+      <colgroup><col><col style="width: 40mm"></colgroup>
+      <tbody>
+        {% for c in i.cost %}<tr><td>{{ c.item }}</td><td class="num">{{ c.amount | number(2, exact=true) }} {{ report.currency }}</td></tr>{% endfor %}
+        <tr><td><b>Total, rounded half up to the paisa</b></td><td class="num"><b>{{ cost.total | round(2, "half_up") | number(2) }} {{ report.currency }}</b></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Remediation</h3>
+    <ol>{% for step in i.remediation %}<li>{{ step }}</li>{% endfor %}</ol>
+
+    <h3>Analyst notes</h3>
+    <div class="notes">{{ i.notes_html | safe_html }}</div>
+    <p class="tags">Tags: {{ i.tags | join(", ") }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+{#- 6. Cost summary: exact decimals, each incident rounded half up, quarters added from the printed totals. -#}
+<section class="part">
+  <h1 id="costs" class="part-title">Cost summary</h1>
+  <p class="lede">Each incident's cost is the exact sum of its line items, rounded half up to the paisa. Each quarter adds the rounded totals printed above it, so every subtotal and the grand total add up exactly as printed.</p>
+  {% set grand = namespace(total=(0 | decimal)) %}
+  <table class="costs">
+    <colgroup><col style="width: 27mm"><col><col style="width: 20mm"><col style="width: 34mm"></colgroup>
+    <thead><tr><th>Incident</th><th>Title</th><th>Severity</th><th class="num">Cost ({{ report.currency }})</th></tr></thead>
+    <tbody>
+      {% for quarter in incidents | groupby("quarter") %}
+      {% set sub = namespace(total=(0 | decimal)) %}
+      {% for i in quarter.list %}
+      {% set line = namespace(total=(0 | decimal)) %}
+      {% for c in i.cost %}{% set line.total = line.total + (c.amount | decimal) %}{% endfor %}
+      {% set rounded = line.total | round(2, "half_up") %}
+      {% set sub.total = sub.total + rounded %}
+      <tr><td class="mono">{{ i.id }}</td><td>{{ i.title }}</td><td>{{ ui.badge(i.severity) }}</td><td class="num">{{ rounded | number(2) }}</td></tr>
+      {% endfor %}
+      <tr class="subtotal"><td colspan="3">{{ quarter.grouper }} 2026, {{ quarter.list | length }} incidents</td><td class="num">{{ sub.total | number(2) }}</td></tr>
+      {% set grand.total = grand.total + sub.total %}
+      {% endfor %}
+      <tr class="grand"><td colspan="3">All of 2026</td><td class="num">{{ grand.total | number(2) }}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+{#- 7. Asset inventory: one long table over many pages; the header repeats on each page. -#}
+<section class="part">
+  <h1 id="inventory" class="part-title">Asset inventory</h1>
+  <p class="lede">All {{ inventory | length }} assets, with the date each was last patched and its risk score. Internet facing shows the value from the data as it is.</p>
+  <table class="inventory">
+    <colgroup><col style="width: 9mm"><col style="width: 45mm"><col style="width: 22mm"><col style="width: 26mm"><col><col style="width: 22mm"><col style="width: 18mm"><col style="width: 9mm"><col style="width: 14mm"></colgroup>
+    <thead><tr><th class="num">#</th><th>Host</th><th>Address</th><th>System</th><th>Owner</th><th>Location</th><th>Patched</th><th class="num">Risk</th><th>Internet</th></tr></thead>
+    <tbody>
+      {% for a in inventory %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td class="mono wrap">{{ a.hostname }}</td>
+        <td class="mono">{{ a.ip }}</td>
+        <td>{{ a.os }}</td>
+        <td>{{ a.owner }}</td>
+        <td>{{ a.location }}</td>
+        <td>{{ a.last_patched | date("%d %b %Y") }}</td>
+        <td class="num">{{ a.risk | number(1) }}</td>
+        <td class="mono">{{ a.internet_facing }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{#- 8. Glossary in seven scripts. -#}
+<section class="part">
+  <h1 id="glossary" class="part-title">Glossary</h1>
+  <dl class="glossary">
+    {% for g in glossary %}
+    <dt>{{ g.term }}<span lang="{{ g.lang }}" dir="{{ 'rtl' if g.lang == 'ar' else 'ltr' }}">{{ g.local }}</span></dt>
+    <dd>{{ g.meaning }}</dd>
+    {% endfor %}
+  </dl>
+</section>
+
+{#- 9. Values exactly as written: the engine prints the data as it is. -#}
+<section class="part">
+  <h1 id="values" class="part-title">Values exactly as written</h1>
+  <p class="lede">Each value below is printed straight from the data file, with no filter, so this page shows the engine's own rule: numbers keep their spelling, true and false stay JSON, null prints as nothing, and markup in data is only text.</p>
+  <table class="values">
+    <colgroup><col style="width: 60mm"><col></colgroup>
+    <thead><tr><th>Field in the data</th><th>Printed</th></tr></thead>
+    <tbody>
+      <tr><td>spellings.one_fifty</td><td>{{ spellings.one_fifty }}</td></tr>
+      <tr><td>spellings.thousand</td><td>{{ spellings.thousand }}</td></tr>
+      <tr><td>spellings.tiny</td><td>{{ spellings.tiny }}</td></tr>
+      <tr><td>spellings.pi_long</td><td>{{ spellings.pi_long }}</td></tr>
+      <tr><td>spellings.big_int</td><td>{{ spellings.big_int }}</td></tr>
+      <tr><td>spellings.negative</td><td>{{ spellings.negative }}</td></tr>
+      <tr><td>spellings.yes</td><td>{{ spellings.yes }}</td></tr>
+      <tr><td>spellings.no</td><td>{{ spellings.no }}</td></tr>
+      <tr><td>spellings.nothing</td><td>[{{ spellings.nothing }}]</td></tr>
+      <tr><td>kpis.budget_used</td><td>{{ kpis.budget_used }}, and with number(0): {{ kpis.budget_used | number(0) }}</td></tr>
+      <tr><td>hostile.script_text</td><td>{{ hostile.script_text }}</td></tr>
+      <tr><td>hostile.emoji</td><td>{{ hostile.emoji }}</td></tr>
+      <tr><td>hostile.long_word</td><td class="wrap">{{ hostile.long_word }}</td></tr>
+      <tr><td>"Total: " ~ spellings.one_fifty</td><td>{{ "Total: " ~ spellings.one_fifty }}</td></tr>
+      <tr><td>report.config.regions | join</td><td>{{ report.config.regions | join(" and ") }}</td></tr>
+    </tbody>
+  </table>
+  <h2 class="sub">A whole object, printed directly</h2>
+  <p class="mono">{{ spellings }}</p>
+  <h2 class="sub">The same kind of object through tojson</h2>
+  <pre>{{ report.config | tojson(indent=2) }}</pre>
+</section>
+</body>
+</html>
