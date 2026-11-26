@@ -2,6 +2,14 @@
 
 ## Unreleased (2026-11-21)
 
+### Added: `--strict` rejects bad data
+
+* `render --strict` writes no PDF when the data breaks the schema, lacks a value the template prints, or cannot answer a calculation such as `fifty thousand + 100`. Every problem is listed at once in the same blocks as the warnings, and the exit code is 4, the same as `validate`.
+* The rejection comes before Chromium starts: schema problems are known before the template runs, and the other two as soon as it is filled. Rejected data answers in about two seconds.
+* Unused values, layout notes and invisible control characters stay warnings under `--strict`, because the data is not wrong in those cases. Without `--strict` nothing changes: the PDF is printed and every problem is a warning.
+* `--json` reports the rejected calculations as `calculations_as_written` and the missing values as `missing_values`.
+* 317 tests.
+
 ### Added: page numbers for templates that have none
 
 * A template without page numbers gets them. When neither the template nor any stylesheet it loads uses `counter(page)`, reportgen prints "3 / 12" at the bottom right of every page and says so in the terminal. The brief asks for page numbers on every report, and this way they come even from a template that leaves them out.

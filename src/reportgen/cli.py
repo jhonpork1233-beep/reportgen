@@ -209,7 +209,11 @@ def _limits(max_input_mb: int, max_pages: int, timeout: float, max_memory_mb: in
     "--untagged", is_flag=True, help="Skip accessibility tags and bookmarks (smaller and faster)."
 )
 @click.option(
-    "--strict", is_flag=True, help="Fail on blocked requests, unsafe links and unknown anchors."
+    "--strict",
+    is_flag=True,
+    help="Write no PDF when the data breaks the schema, lacks a value the template prints, "
+    "or cannot answer a calculation; list every problem instead (exit 4). Also fail on "
+    "blocked requests, unsafe links and unknown anchors.",
 )
 @click.option(
     "--allow-js",

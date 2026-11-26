@@ -25,7 +25,7 @@ uv run reportgen render playground\01-employee playground\01-employee\data\negat
 uv run reportgen render playground\01-employee playground\01-employee\data\extra-fields.json -o out\extra.pdf
 ```
 
-Point out that the PDF is made, the warning gives the value, what was expected, the line in the JSON and the page in the PDF (page 2), and that `out\extra-fields_unusedvalue.md` lists the values the template had no place for. Then run `uv run reportgen validate` on the same file to show the strict check with exit code 4, and add `--json` to show the same thing for machines. `playground/TRY_IT.md` has ten more cases.
+Point out that the PDF is made, the warning gives the value, what was expected, the line in the JSON and the page in the PDF (page 2), and that `out\extra-fields_unusedvalue.md` lists the values the template had no place for. Then run the first command again with `--strict` at the end: no PDF, exit code 4, and the same problem listed, in about two seconds because Chromium never starts. That is the brief's "reject bad input", as a choice the user makes rather than a default. `uv run reportgen validate` gives the same answer without trying to print, and `--json` shows it for machines. `playground/TRY_IT.md` has ten more cases.
 
 ## 4. Hostile templates are contained
 
@@ -47,6 +47,7 @@ The `sha256` values match. Chromium stamps the time and drifting internal ids in
 ## 6. Questions worth being ready for
 
 * **Why Chromium and not WeasyPrint?** Same engine the template was designed in, about five times faster at 1,000 findings, both got every page number right. The table is in DESIGN.md, section 1.
+* **The brief says reject bad input. Why does render print anyway?** An engine cannot know what the user meant, so by default it prints the data as given and warns, with the page of each problem. `--strict` rejects instead: no PDF, every problem listed, exit 4. The user chooses; the engine never refuses on its own. DESIGN.md, section 5.
 * **How do contents numbers work without target-counter?** Print once with placeholders, read each heading's page from the PDF's named destinations, print again with the numbers. DESIGN.md, section 2.
 * **What if the provided template uses another placeholder syntax?** A second engine fits behind `engine` in `template.toml`; the renderer is the only part that changes.
 * **What stops a template from reading files or calling the network?** It is served from memory on a fake https origin, every request goes through an allowlist, the content security policy blocks the rest, JavaScript and DNS are off, and the PDF is audited. THREAT_MODEL.md has the full list.

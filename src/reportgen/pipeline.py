@@ -1,9 +1,11 @@
 """The whole render, from a template and a data file to a finished PDF on disk.
 
 The parent process does the cheap, safe work first: find the template, load the data
-safely and check it against the template's schema. Schema problems never stop the render:
+safely and check it against the template's schema. Schema problems do not stop the render:
 the PDF is printed, and each problem comes back as a warning with the value, what was
 expected and the page it was printed on. Only data that cannot be read safely stops here.
+With --strict the user asks for the opposite: any problem in the data, from the schema or
+from filling the template, means no PDF, and every problem is listed (exit 4).
 The worker process runs Jinja and Chromium; the parent watches its whole process tree,
 stops it on the time or memory limit, then writes the PDF atomically, so a failed run
 never leaves a half-written file.
@@ -29,7 +31,14 @@ import psutil
 from reportgen import errors
 from reportgen.browser import PAPER_SIZES, PrintSettings
 from reportgen.bundle import TemplateBundle, resolve_bundle
-from reportgen.errors import Issue, OutputError, RenderError, ReportgenError, UsageError
+from reportgen.errors import (
+    DataRejectedError,
+    Issue,
+    OutputError,
+    RenderError,
+    ReportgenError,
+    UsageError,
+)
 from reportgen.jsonload import LoadedData, load_json_file
 from reportgen.limits import MB, Limits
 from reportgen.schema import check_data, load_schema
@@ -96,7 +105,7 @@ def prepare(template: str | Path, data_path: str | Path, limits: Limits) -> Prep
     """Find the template, load the data and check it against the schema. No browser.
 
     Schema problems are collected, not raised: the caller decides. Rendering prints anyway
-    and reports them; the validate command treats them as failures.
+    and reports them, unless --strict is on; the validate command treats them as failures.
     """
     bundle = resolve_bundle(template)
     loaded = load_json_file(Path(data_path), limits)
@@ -153,9 +162,11 @@ def render_report(
             flagged=tuple(dict.fromkeys(i.pointer for i in prepared.data_issues if i.value)),
             data_text=prepared.loaded.text,
             page_numbers=options.page_numbers,
+            reject_data=options.strict and bool(prepared.data_issues),
         )
         result = run_render_job(job) if options.in_process else _run_in_worker(job)
-        _replace(temp, output)
+        if not result.rejected:
+            _replace(temp, output)
     except ReportgenError as exc:
         # The schema problems were found before the render failed; they still matter.
         exc.data_issues = prepared.data_issues
@@ -163,6 +174,8 @@ def render_report(
         raise
     finally:
         temp.unlink(missing_ok=True)
+    if result.rejected:
+        raise _rejection(prepared, result, Path(data_path))
 
     body = output.read_bytes()
     unused = group_unused(
@@ -200,6 +213,21 @@ def render_report(
         unresolved=result.unresolved,
         page_numbers=result.page_numbers,
         numbers_missing=result.numbers_missing,
+    )
+
+
+def _rejection(prepared: Prepared, result: JobResult, data_path: Path) -> DataRejectedError:
+    """--strict: every problem in the data at once, and no PDF."""
+    n = prepared.data_issue_total + len(result.unresolved) + len(result.missing)
+    return DataRejectedError(
+        f"--strict is on and {data_path.name} has {n} problem{'' if n == 1 else 's'} the "
+        "template cannot print as it asks, so no PDF was written.",
+        issues=prepared.data_issues,
+        total_issues=prepared.data_issue_total,
+        unresolved=result.unresolved,
+        missing=result.missing,
+        hint="Fix them and run again, or run without --strict to print the PDF with these "
+        "as warnings.",
     )
 
 

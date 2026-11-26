@@ -47,7 +47,7 @@ from typing import TYPE_CHECKING, Any, TextIO
 
 import click
 
-from reportgen.errors import Issue, ReportgenError
+from reportgen.errors import DataRejectedError, Issue, ReportgenError
 from reportgen.limits import MB
 from reportgen.sourcemap import printable
 
@@ -94,6 +94,16 @@ _WARNING_TITLES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
 )
 
 _CURRENT: ContextVar[Output | None] = ContextVar("reportgen_output", default=None)
+
+
+def _rejected_json(exc: ReportgenError) -> dict[str, Any]:
+    """The problems --strict found while filling the template, for --json."""
+    if not isinstance(exc, DataRejectedError):
+        return {}
+    return {
+        "calculations_as_written": [asdict(u) for u in exc.unresolved],
+        "missing_values": exc.missing,
+    }
 
 
 def warning_title(text: str) -> str:
@@ -327,20 +337,29 @@ class Output:
             number += 1
             self.block(warning_title(note), [("Issue", note)], number=number)
 
-    def calculation_block(self, calculation: Unresolved, *, number: int) -> None:
-        """A calculation the data could not answer: what the template asked and the PDF shows."""
+    def calculation_block(
+        self, calculation: Unresolved, *, number: int, printed: bool = True, err: bool = False
+    ) -> None:
+        """A calculation the data could not answer: what the template asked and the PDF shows.
+
+        printed is False under --strict, where the calculation stopped the PDF instead.
+        """
         rows = [
             ("Expression", calculation.expression),
-            ("PDF output", calculation.output),
+            ("PDF output" if printed else "Would print", calculation.output),
             ("Issue", calculation.issue),
         ]
         if calculation.where:
             rows.append(("Where", calculation.where))
-        rows.append(("In the PDF", pages_text(calculation.pages, used=True)))
+        if printed:
+            rows.append(("In the PDF", pages_text(calculation.pages, used=True)))
         if calculation.count > 1:
             rows.append(("How often", f"{calculation.count:,} times"))
         rows.append(("Fix", calculation.fix))
-        self.block("Calculation printed as written", rows, number=number)
+        title = (
+            "Calculation printed as written" if printed else "A calculation the data cannot answer"
+        )
+        self.block(title, rows, number=number, err=err)
 
     def unused(
         self, groups: Sequence[UnusedGroup], capped: bool, report: Path | None, data_name: str
@@ -496,6 +515,7 @@ class Output:
                     "total_issues": exc.total_issues,
                     "data_warnings": [asdict(i) for i in exc.data_issues],
                     "data_warning_total": exc.data_issue_total,
+                    **_rejected_json(exc),
                 }
             )
             return code
@@ -527,12 +547,23 @@ class Output:
         return code
 
     def _problems(self, exc: ReportgenError, data_path: Path | None) -> None:
-        self.section("PROBLEMS", exc.total_issues, err=True)
+        """Every problem in the data. --strict adds calculations and missing values."""
+        rejected = exc if isinstance(exc, DataRejectedError) else None
+        total = rejected.problem_count if rejected else exc.total_issues
+        self.section("PROBLEMS", total, err=True)
         self.wrapped("   ", exc.message, 3, err=True)
         self.echo(self.rule(err=True), err=True)
         for number, issue in enumerate(exc.issues, start=1):
             self.issue_block(issue, data_path, number=number, in_pdf=False, err=True)
         self._hidden(exc)
+        if rejected:
+            number = len(exc.issues)
+            for calculation in rejected.unresolved:
+                number += 1
+                self.calculation_block(calculation, number=number, printed=False, err=True)
+            for note in rejected.missing:
+                number += 1
+                self.block(warning_title(note), [("Issue", note)], number=number, err=True)
         if exc.hint:
             self.wrapped("   ", exc.hint, 3, err=True)
 
@@ -545,6 +576,8 @@ class Output:
     def _failed_step(self, code: int, exc: ReportgenError) -> tuple[str, str]:
         if code == 3:
             return "Data", "could not be read"
+        if isinstance(exc, DataRejectedError):
+            return "Strict", f"{count(exc.problem_count, 'problem')} in the data, so no PDF"
         if code == 4:
             n = exc.total_issues
             verb = "does" if n == 1 else "do"

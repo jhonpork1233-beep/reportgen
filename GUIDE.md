@@ -24,13 +24,14 @@ data.json -> read safely -> check against schema.json (optional, warnings only)
                                                                    + DATA_unusedvalue.md
 ```
 
-A run ends in one of three ways:
+A run ends in one of four ways:
 
 | Result | When | Exit code |
 |---|---|---|
 | PDF written | Almost always. Schema problems, missing fields, unused values, odd characters and layout problems all come back as warnings next to a finished PDF. | 0 |
 | Stopped before printing | The data cannot be read: not valid JSON, not UTF-8, too big, nested too deep, or a broken character that cannot be written out. | 3 |
-| Stopped while filling the template | The template is broken, or it asks the data to decide something it cannot: a condition such as `{% if salary > 100000 %}` with the salary written as text, or a loop over a number. The message names the value and the template line. A calculation never stops the render: one the data cannot answer is printed as written, with a warning. | 5 |
+| Rejected, only with `--strict` | You asked for bad data to be rejected, and it has a problem: a value breaks the schema, a value the template prints is missing, or a calculation cannot be worked out. Every problem is listed and no PDF is written. | 4 |
+| Stopped while filling the template | The template is broken, or it asks the data to decide something it cannot: a condition such as `{% if salary > 100000 %}` with the salary written as text, or a loop over a number. The message names the value and the template line. A calculation never stops the render unless you use `--strict`: one the data cannot answer is printed as written, with a warning. | 5 |
 
 Values print as the data file writes them: `1.50` stays `1.50`, `true` stays `true`, a list prints as JSON, and markup inside a value is shown as text, never run.
 
@@ -169,7 +170,7 @@ The template's own page settings still win, because reportgen's style comes firs
 | `-o, --output PATH` | data name + `.pdf` | You want the PDF somewhere else. |
 | `--paper a3\|a4\|a5\|letter\|legal\|tabloid` | A4 | The template's CSS does not set a page size. |
 | `--untagged` | off | You want a smaller, faster PDF without accessibility tags. Bookmarks stay. |
-| `--strict` | off | Blocked requests, unsafe links and unknown contents ids should fail the run instead of warning. Never affects data warnings. |
+| `--strict` | off | Bad data should be rejected instead of printed: no PDF when a value breaks the schema, a value the template prints is missing, or a calculation cannot be worked out; every problem is listed and the exit code is 4. Blocked requests, unsafe links and unknown contents ids also fail the run. |
 | `--allow-js` | off | A template you trust needs JavaScript. Still no network. |
 | `--allow-host HOST` | none | A template loads fonts or images from a named https host, such as `fonts.gstatic.com`. Repeat it for more hosts. |
 | `--require-sandbox` | off | You want the run to fail rather than run Chromium without its OS sandbox (matters on servers). |
@@ -197,7 +198,25 @@ uv run reportgen render big-template big.json -o out\big.pdf --max-pages 5000 --
 uv run reportgen validate TEMPLATE DATA
 ```
 
-Checks the data against the template's schema and lists every problem with its file, line, column, value and what was expected. Nothing is printed. Exit 0 when the data matches, exit 4 when it does not. This is the one place where schema problems count as failures, for anyone who wants a yes or no answer.
+Checks the data against the template's schema and lists every problem with its file, line, column, value and what was expected. Nothing is printed. Exit 0 when the data matches, exit 4 when it does not, for anyone who wants a yes or no answer without making a PDF. `render --strict` does the same check and more, and makes the PDF only when the data is clean.
+
+### render --strict: reject instead of print
+
+By default reportgen never refuses over a value: it prints the data as given and warns. That is the right default for an engine, because it cannot know what the user meant. Some people do want a hard stop, so `--strict` lets the user choose it:
+
+```
+uv run reportgen render playground\01-employee playground\01-employee\data\negative-salary.json -o out\neg.pdf --strict
+```
+
+With `--strict`, no PDF is written when the data has any of these problems, and every one is listed at once:
+
+| Problem | Example | Found |
+|---|---|---|
+| A value breaks the schema | salary is -5000, the schema says 0 or more | before the template is filled |
+| A value the template prints is missing | the JSON has no `role` | while the template is filled |
+| A calculation the data cannot answer | `{{ salary + 100 }}` with salary "fifty thousand" | while the template is filled |
+
+Chromium never starts for data that is rejected, so the answer comes in about two seconds. The steps end with `✗ Strict     2 problems in the data, so no PDF`, then a PROBLEMS section with one block per problem, then `✗ Result: No PDF written (exit 4).` Values the template never used, layout notes and invisible control characters stay warnings, because the data is not wrong in those cases. Without `--strict`, nothing changes.
 
 ### lint: check a template while you write it
 
@@ -229,7 +248,7 @@ Checks the Python version, Playwright and Chromium, prints one real sample repor
 | 1 | A bug in reportgen |
 | 2 | Wrong command line |
 | 3 | The data file cannot be read: not valid JSON, not UTF-8, unsafe, or over a limit |
-| 4 | `validate` only: the data does not match the schema |
+| 4 | The data was rejected: `validate` found schema problems, or `render --strict` found any problem in the data |
 | 5 | The template is missing or broken, or asks for a value the data cannot give |
 | 6 | Rendering failed, was blocked under `--strict`, or passed the time, memory or page limit |
 | 7 | The PDF could not be written, for example because it is open in a viewer |
@@ -469,7 +488,7 @@ A value never stops the PDF. A decision the data cannot answer does, because pri
 | `{% if salary > 100000 %}` | `"unknown"` | Text cannot be compared with a number, so neither "High" nor "Standard" can honestly be printed. |
 | `{% for x in count %}` | `"count": 5` | A number cannot be looped over; skipping the section would leave content out without a word. |
 
-Loops over lists, objects and text all work. `"10" > "9"` between two pieces of text is false, because both are text; use `| float` to compare numbers written as text. A broken template, a security block and the size, time or page limits also stop, with a clear error.
+Loops over lists, objects and text all work. `"10" > "9"` between two pieces of text is false, because both are text; use `| float` to compare numbers written as text. A broken template, a security block and the size, time or page limits also stop, with a clear error. And when the user asks for it with `--strict`, any problem in the data stops the PDF too (see render --strict above).
 
 ## 6. Do I need a schema?
 
@@ -642,7 +661,7 @@ From Python's standard library: `json` (with hooks, see problem 4 below), `decim
 | Tool | Why |
 |---|---|
 | **uv** | Installs exact versions from `uv.lock`, so every machine gets the same libraries. |
-| **pytest** and **pytest-timeout** | 309 tests; a test that hangs is stopped. |
+| **pytest** and **pytest-timeout** | 317 tests; a test that hangs is stopped. |
 | **Hypothesis** and **hypothesis-jsonschema** | Generate thousands of random valid invoices and data files from the schema. They found a real bug: exact decimals broke on a discount of 1e26. |
 | **pypdf** | A second, independent PDF reader, to check contents numbers and bookmarks three ways. |
 | **fontTools** | Turned variable fonts into static ones (problem 13). |

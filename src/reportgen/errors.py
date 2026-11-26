@@ -6,8 +6,13 @@ its exit code and a readable message, so a traceback only appears for a real bug
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from reportgen.tracking import Unresolved
 
 
 class ExitCode(IntEnum):
@@ -78,6 +83,33 @@ class InputError(ReportgenError):
 
 class DataValidationError(ReportgenError):
     exit_code = ExitCode.SCHEMA
+
+
+class DataRejectedError(DataValidationError):
+    """render --strict found problems in the data, so no PDF was written.
+
+    issues are the schema problems. The other two kinds only show while the template is
+    filled: calculations the data cannot answer, and values the template prints but the
+    data does not have.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        hint: str | None = None,
+        issues: list[Issue] | None = None,
+        total_issues: int | None = None,
+        unresolved: Sequence[Unresolved] = (),
+        missing: Sequence[str] = (),
+    ) -> None:
+        super().__init__(message, hint=hint, issues=issues, total_issues=total_issues)
+        self.unresolved = list(unresolved)
+        self.missing = list(missing)
+
+    @property
+    def problem_count(self) -> int:
+        return self.total_issues + len(self.unresolved) + len(self.missing)
 
 
 class TemplateError(ReportgenError):

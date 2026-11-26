@@ -30,12 +30,13 @@ On Linux, also run `uv run playwright install-deps chromium` once. `uv run repor
 
 * **Fills any template.** Repeating sections, such as one block per finding, and optional sections that disappear when the data has nothing for them. Each template folder carries its own schema, so switching templates needs no code change. Two built in templates share no code: a CVE report and an invoice.
 * **Checks the data, and still prints.** Every way the data breaks the template's schema is reported at once: the file, line and column, the item it belongs to, the value, what was expected, a suggestion when a name is misspelt, and the page of the PDF where the value landed. The PDF is made anyway. A field the template prints but the data lacks is left blank with a warning, and values the template has no place for are listed in a report beside the PDF, named after the JSON file (`employeedata.json` gives `employeedata_unusedvalue.md`). Only data that cannot be read safely stops the render.
+* **Rejects bad data when you ask it to.** `--strict` turns the default around: when a value breaks the schema, a value the template prints is missing, or a calculation cannot be worked out, no PDF is written, every problem is listed at once and the exit code is 4. The rejection comes before Chromium starts. The engine never decides to refuse on its own; the user chooses.
 * **Prints the data as it is, and never makes up a value.** Values print as the JSON file writes them: `1.50` stays `1.50`, `true` stays `true`, and a long number keeps every digit. A calculation is worked out when both sides are real numbers. When one is not, such as `{{ salary + 1000 }}` with the salary written as "fifty thousand", the PDF shows `fifty thousand + 1000` exactly as the data gives it, and a warning names the value, the template line and the page. A value never stops the PDF; only a condition or a loop the data cannot answer does, because either branch would print something the data does not say.
 * **Prints a professional report.** Cover, contents with real page numbers, running headers and "page X of Y" footers, clean page breaks, table headers repeated across pages, bookmarks, document metadata, embedded fonts and tags for screen readers.
 * **Numbers the pages when the template does not.** If neither the template nor any stylesheet it loads uses `counter(page)`, reportgen prints "3 / 12" at the bottom right of every page and says so in the terminal. Chromium does the counting, so the numbers stay right whatever the layout. A page with no room at the bottom, such as a full bleed cover, is left as it is. `--no-page-numbers` turns this off.
 * **Gives the same bytes for the same input.** Two renders of the same data have the same SHA-256 hash, because reportgen fixes the dates, structure IDs and object order that Chromium would otherwise vary. Dates come from `SOURCE_DATE_EPOCH` or the data; without either, the PDF carries none rather than an invented one.
 * **Treats templates and data as hostile.** No network, no files outside the template folder, no JavaScript, no active content in the PDF, and hard limits on size, time and memory.
-* **Warns about layout mistakes.** Text cut off at the edge of a page, empty pages, scripts that did not run, blocked requests, unknown anchors and duplicate ids are reported. `--strict` turns blocked requests, unsafe links and unknown anchors into failures; it never touches data warnings.
+* **Warns about layout mistakes.** Text cut off at the edge of a page, empty pages, scripts that did not run, blocked requests, unknown anchors and duplicate ids are reported. `--strict` also turns blocked requests, unsafe links and unknown anchors into failures.
 
 ## Commands
 
@@ -54,7 +55,7 @@ Useful options for `render`:
 | Option | Default | Effect |
 |---|---|---|
 | `--json` | off | Print one JSON object on stdout instead of text |
-| `--strict` | off | Fail on blocked requests, unsafe links, unknown anchors |
+| `--strict` | off | No PDF when the data breaks the schema, lacks a printed value or cannot answer a calculation (exit 4); also fail on blocked requests, unsafe links, unknown anchors |
 | `--paper` | A4 | Paper size when the template's CSS does not set one |
 | `--untagged` | off | Skip accessibility tags (smaller and faster; bookmarks stay) |
 | `--max-pages` | 2000 | Largest PDF allowed |
@@ -73,7 +74,7 @@ Exit codes:
 | 1 | Bug in reportgen |
 | 2 | Wrong command line |
 | 3 | Data file unreadable, not strict JSON, unsafe, or over a limit |
-| 4 | Data does not match the template's schema (only from `validate`; `render` prints anyway) |
+| 4 | Data rejected: it does not match the schema (`validate`), or it has any problem under `render --strict` |
 | 5 | Template missing, broken or unsafe |
 | 6 | Rendering failed, was blocked, or passed the time, memory or page limit |
 | 7 | The PDF could not be written |
@@ -104,7 +105,7 @@ WARNINGS (1)
 ⚠ Result: PDF written with 1 warning.
 ```
 
-An error has the same shape: the step that stopped, then the problem, where it is and how to fix it, then `Result: No PDF written`. `reportgen validate` lists the same problems and exits with 4, for when a plain yes or no is wanted. The template and the data can be given in either order, and the template can be its folder or its HTML file.
+An error has the same shape: the step that stopped, then the problem, where it is and how to fix it, then `Result: No PDF written`. `reportgen validate` lists the same problems and exits with 4, for when a plain yes or no is wanted, and `render --strict` writes the PDF only when the data has no problem at all. The template and the data can be given in either order, and the template can be its folder or its HTML file.
 
 ## Try it yourself
 
@@ -202,8 +203,8 @@ Templates are treated as untrusted code and data as untrusted input. The page is
 ## Tests
 
 ```
-uv run pytest            # 309 tests, about 4 minutes
-uv run pytest -m "not render and not security" --ignore=tests/test_properties.py   # 218 unit tests, about 6 seconds
+uv run pytest            # 317 tests, about 4 minutes
+uv run pytest -m "not render and not security" --ignore=tests/test_properties.py   # 223 unit tests, about 8 seconds
 uv run ruff check src tests scripts
 uv run mypy
 ```

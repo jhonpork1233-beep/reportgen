@@ -42,7 +42,7 @@ from reportgen.pdfpost import PdfMetadata, finish_pdf
 from reportgen.quality import blank_pages, clipped_text
 from reportgen.sourcemap import printable, unescape_token
 from reportgen.templating import PageNumbers, RenderedPage, render_page
-from reportgen.toc import PdfLayout, ensure_heading_ids, read_layout, scan_page
+from reportgen.toc import Heading, PdfLayout, ensure_heading_ids, read_layout, scan_page
 from reportgen.tracking import ReadLog, Unresolved, mark_flagged, track_lists
 from reportgen.usage import find_unused
 
@@ -62,6 +62,7 @@ class RenderJob:
     flagged: tuple[str, ...] = ()  # JSON Pointers of values the schema flagged
     data_text: str | None = None  # the data file's text, so numbers keep their spelling
     page_numbers: bool = True  # add page numbers when the template has none
+    reject_data: bool = False  # --strict and the data broke the schema: never print
 
 
 @dataclass
@@ -79,6 +80,8 @@ class JobResult:
     unresolved: list[Unresolved] = field(default_factory=list)  # printed as written
     page_numbers: str = "template"  # "template", "added" by reportgen, or "off"
     numbers_missing: list[int] = field(default_factory=list)  # added, but no room on these
+    rejected: bool = False  # --strict found problems in the data: nothing was printed
+    missing: list[str] = field(default_factory=list)  # with rejected: values the data lacks
 
 
 def run_render_job(job: RenderJob) -> JobResult:
@@ -88,6 +91,8 @@ def run_render_job(job: RenderJob) -> JobResult:
     flagged, flag_order = mark_flagged(job.data, job.flagged)
     data = track_lists(flagged)  # lists note which items the template reads
     page = _page(job, data, numbers, len(flag_order))
+    if job.strict and (rejected := _strict_rejection(job, page, len(flag_order))):
+        return rejected
     requested = list(dict.fromkeys(numbers.requested))
     headings, ids = scan_page(page.html, depth)
     linked = list(dict.fromkeys([*requested, *(h.anchor for h in headings), *page.flag_ids]))
@@ -142,16 +147,7 @@ def run_render_job(job: RenderJob) -> JobResult:
         *_layout_warnings(job, requested, layout, sandbox=log.sandbox, pdf=pdf),
     ]
     clock.lap("checks")
-
-    bookmarks = [
-        (h.level, h.title, layout.anchors[h.anchor]) for h in headings if h.anchor in layout.anchors
-    ]
-    final, audit_warnings = finish_pdf(
-        pdf, _metadata(job, page.html), strict=job.strict, bookmarks=bookmarks
-    )
-    warnings.extend(audit_warnings)
-    with open(job.output_tmp, "wb") as handle:  # noqa: PTH123 - a plain str path from the parent
-        handle.write(final)
+    warnings.extend(_finish(job, pdf, page.html, headings, layout))
     clock.lap("finish")
     return JobResult(
         pages=layout.page_count,
@@ -168,6 +164,21 @@ def run_render_job(job: RenderJob) -> JobResult:
         page_numbers=numbering or "template",
         numbers_missing=numbers_missing,
     )
+
+
+def _finish(
+    job: RenderJob, pdf: bytes, page_html: str, headings: list[Heading], layout: PdfLayout
+) -> list[str]:
+    """Bookmarks, metadata and the safety audit, then write the PDF. Returns audit warnings."""
+    bookmarks = [
+        (h.level, h.title, layout.anchors[h.anchor]) for h in headings if h.anchor in layout.anchors
+    ]
+    final, audit_warnings = finish_pdf(
+        pdf, _metadata(job, page_html), strict=job.strict, bookmarks=bookmarks
+    )
+    with open(job.output_tmp, "wb") as handle:  # noqa: PTH123 - a plain str path from the parent
+        handle.write(final)
+    return audit_warnings
 
 
 def _print_once(
@@ -190,6 +201,19 @@ def _print_once(
             hint="Raise the limit with --max-pages if this is expected.",
         )
     return pdf, layout
+
+
+def _strict_rejection(job: RenderJob, page: RenderedPage, base: int) -> JobResult | None:
+    """--strict: stop before printing when the data does not fit the template.
+
+    Calculations the data cannot answer and values the data lacks are known as soon as
+    the template is filled, so Chromium never starts for data that will be rejected.
+    """
+    unresolved = _unresolved(page, base, PdfLayout(page_count=0), {})
+    missing = _missing_warnings(page.missing, printed=False)
+    if not (job.reject_data or unresolved or missing):
+        return None
+    return JobResult(pages=0, passes=0, rejected=True, unresolved=unresolved, missing=missing)
 
 
 def _page_number_warnings(missing: list[int], page_count: int) -> list[str]:
@@ -280,16 +304,21 @@ def _page(job: RenderJob, data: Any, numbers: PageNumbers, flag_count: int) -> R
     return page
 
 
-def _missing_warnings(missing: list[str]) -> list[str]:
-    """One warning per field the template printed but the data does not have."""
+def _missing_warnings(missing: list[str], *, printed: bool = True) -> list[str]:
+    """One warning per field the template prints but the data does not have.
+
+    printed is False under --strict, where no PDF is made, so nothing was left blank.
+    """
     counts = Counter(missing)
+    blank = ", so it was left blank" if printed else ""
     warnings = [
-        f"The template prints {note}, which the data does not have, so it was left blank"
+        f"The template prints {note}, which the data does not have{blank}"
         + (f" ({count} times)." if count > 1 else ".")
         for note, count in list(counts.items())[:10]
     ]
     if len(counts) > 10:
-        warnings.append(f"{len(counts) - 10} more missing values were also left blank.")
+        more = "were also left blank" if printed else "are also missing"
+        warnings.append(f"{len(counts) - 10} more missing values {more}.")
     return warnings
 
 
@@ -550,6 +579,7 @@ def job_to_json(job: RenderJob) -> dict[str, Any]:
         "fixed_date": job.fixed_date.isoformat() if job.fixed_date else None,
         "flagged": list(job.flagged),
         "page_numbers": job.page_numbers,
+        "reject_data": job.reject_data,
     }
 
 
@@ -584,6 +614,7 @@ def job_from_json(raw: dict[str, Any]) -> RenderJob:
         flagged=tuple(raw.get("flagged", ())),
         data_text=text,
         page_numbers=bool(raw.get("page_numbers", True)),
+        reject_data=bool(raw.get("reject_data", False)),
     )
 
 
@@ -602,6 +633,8 @@ def result_from_json(raw: dict[str, Any]) -> JobResult:
         unresolved=[_unresolved_from_json(u) for u in raw.get("unresolved", [])],
         page_numbers=str(raw.get("page_numbers", "template")),
         numbers_missing=list(raw.get("numbers_missing", [])),
+        rejected=bool(raw.get("rejected", False)),
+        missing=list(raw.get("missing", [])),
     )
 
 

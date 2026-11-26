@@ -188,6 +188,7 @@ uv run reportgen render playground\01-employee playground\01-employee\data\negat
 ```
 
 * `validate` only checks the data, never makes a PDF, and exits with 4 when the data breaks the schema. Use it when you want a yes or no.
+* `render ... --strict` rejects bad data instead of printing it. Add `--strict` to case 2 or case 6: no PDF, every problem listed, exit code 4. With `good.json` it prints as usual.
 * `lint` checks a template: its schema, its syntax and the names it reads.
 * `templates` lists the built in templates.
 * `--json` prints the same result as one JSON object, for other programs.
