@@ -26,10 +26,19 @@ uv run reportgen render cve-report src/reportgen/templates/cve-report/examples/f
 
 On Linux, also run `uv run playwright install-deps chromium` once. `uv run reportgen doctor` checks the setup and prints the fix for anything missing.
 
+With your own template and data, give the HTML file and the JSON file, in either order:
+
+```
+uv run reportgen render path/to/template.html path/to/data.json -o report.pdf
+uv run reportgen render path/to/template.html path/to/data.json -o report.pdf --strict
+```
+
+The first prints the PDF and lists anything wrong with the data as warnings. The second writes no PDF if the data has any problem, and lists every one (exit code 4). Keep the template in a folder of its own: it may load images, fonts and stylesheets from that folder, and a `schema.json` next to it is picked up automatically.
+
 ## What it does
 
 * **Fills any template.** Repeating sections, such as one block per finding, and optional sections that disappear when the data has nothing for them. Each template folder carries its own schema, so switching templates needs no code change. Two built in templates share no code: a CVE report and an invoice.
-* **Checks the data, and still prints.** Every way the data breaks the template's schema is reported at once: the file, line and column, the item it belongs to, the value, what was expected, a suggestion when a name is misspelt, and the page of the PDF where the value landed. The PDF is made anyway. A field the template prints but the data lacks is left blank with a warning, and values the template has no place for are listed in a report beside the PDF, named after the JSON file (`employeedata.json` gives `employeedata_unusedvalue.md`). Only data that cannot be read safely stops the render.
+* **Checks the data, and by default still prints.** Every way the data breaks the template's schema is reported at once: the file, line and column, the item it belongs to, the value, what was expected, a suggestion when a name is misspelt, and the page of the PDF where the value landed. The PDF is made anyway. A field the template prints but the data lacks is left blank with a warning, and values the template has no place for are listed in a report beside the PDF, named after the JSON file (`employeedata.json` gives `employeedata_unusedvalue.md`). Only data that cannot be read safely stops the render.
 * **Rejects bad data when you ask it to.** `--strict` turns the default around: when a value breaks the schema, a value the template prints is missing, or a calculation cannot be worked out, no PDF is written, every problem is listed at once and the exit code is 4. The rejection comes before Chromium starts. The engine never decides to refuse on its own; the user chooses.
 * **Prints the data as it is, and never makes up a value.** Values print as the JSON file writes them: `1.50` stays `1.50`, `true` stays `true`, and a long number keeps every digit. A calculation is worked out when both sides are real numbers. When one is not, such as `{{ salary + 1000 }}` with the salary written as "fifty thousand", the PDF shows `fifty thousand + 1000` exactly as the data gives it, and a warning names the value, the template line and the page. A value never stops the PDF; only a condition or a loop the data cannot answer does, because either branch would print something the data does not say.
 * **Prints a professional report.** Cover, contents with real page numbers, running headers and "page X of Y" footers, clean page breaks, table headers repeated across pages, bookmarks, document metadata, embedded fonts and tags for screen readers.
@@ -163,7 +172,7 @@ Things to know:
 * **Contents numbers.** Give each target element an `id` and call `page_of(id)` where the number goes. reportgen prints, reads where each id landed, and prints again with the numbers filled in. Give the number a fixed width, for example `min-width: 4ch` with tabular figures, so filling it in cannot reflow the page.
 * **Bookmarks.** Headings h1 and h2 become bookmarks, nested by level. Headings without an `id` get a generated one, so any template gets bookmarks.
 * **A missing value** is quiet in `if`, `for` and `default`. Printing one leaves a blank and a warning that names the field and the template line, so a misspelt field never goes unnoticed.
-* **Unused values.** After each render, values in the data that the template never read are listed beside the PDF in `DATA_unusedvalue.md`, named after the data file (`employeedata.json` gives `employeedata_unusedvalue.md`), The file starts with a summary, one line per field (every finding's `notes` is one line), then lists every value with its line and the item it belongs to. A value read only to decide something, as in `{% if active %}`, counts as read; counting a list with `| length` does not read its items. reportgen only replaces or removes a report it wrote itself, so a file of yours with that name is left alone.
+* **Unused values.** After each render, values in the data that the template never read are listed beside the PDF in `DATA_unusedvalue.md`, named after the data file (`employeedata.json` gives `employeedata_unusedvalue.md`). The file starts with a summary, one line per field (every finding's `notes` is one line), then lists every value with its line and the item it belongs to. A value read only to decide something, as in `{% if active %}`, counts as read; counting a list with `| length` does not read its items. reportgen only replaces or removes a report it wrote itself, so a file of yours with that name is left alone.
 * **Calculations print as written when they cannot be worked out.** `{{ salary * 12 }}` with `"salary": "5000"` prints `5000 * 12`, never 5000 repeated twelve times; data `"50000"` + `"1000"` prints `50000 + 1000`, never 500001000; `| int` on text prints the text, never an invented 0; `10 / 0` prints `10 / 0`. Each comes with a warning and its page. Real numbers are worked out, text written in the template still joins (`first + " " + last`), and repeating the template's own text, `'-' * 40`, is fine. A condition such as `{% if salary > 100000 %}` with text, or a loop over a number, stops with a clear error instead.
 * **Values print as written.** `{{ x }}` prints a number with its spelling from the file (`1.50`, `1e3`), true and false as `true` and `false`, null as nothing, and a list or object as JSON. The same rule applies to `~`, `| string` and `| join`. A calculated number is new, so it prints as calculated; format it with `number()`.
 * **Money.** Ordinary numbers are binary floats, so 0.1 + 0.2 is 0.30000000000000004 and a value exactly on a half can round down. For sums that must come out exact, use `| decimal` on both sides; mixing an exact decimal with an ordinary number stops with a message. `round` and `number()` round the way Jinja always has; ask for everyday rounding by name with `round(2, "half_up")`. The invoice template rounds each line to cents, adds the printed lines, works out tax once on the subtotal after the discount, and so every printed column adds up. It assumes two decimal places, so a currency without cents needs a template change.
@@ -186,7 +195,9 @@ flowchart LR
   A[Find the template folder] --> B[Read the JSON safely]
   B --> C[Validate against schema.json]
   C --> D[Render HTML in the Jinja sandbox]
-  D --> E[Print with locked down Chromium]
+  D --> S{"--strict and the data has a problem?"}
+  S -- yes --> X["List every problem, no PDF, exit 4"]
+  S -- no --> E[Print with locked down Chromium]
   E --> F{Contents numbers settled?}
   F -- no --> D
   F -- yes --> G[Check the layout]
@@ -194,7 +205,7 @@ flowchart LR
   H --> I[Write the PDF atomically]
 ```
 
-Steps D to H run in a separate worker process that the main process stops at the time or memory limit, browser included. The reasoning behind each choice, with measurements, is in [docs/DESIGN.md](docs/DESIGN.md).
+Steps D to H run in a separate worker process that the main process stops at the time or memory limit, browser included. When the template has no page numbers, the first print also adds them (see "Numbers the pages" above). The reasoning behind each choice, with measurements, is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Security
 
@@ -222,15 +233,17 @@ docker build -t reportgen .
 docker run --rm --init --ipc=host -v "$PWD:/work" reportgen render cve-report data.json -o report.pdf
 ```
 
-The image is based on Playwright's official image for the same version. It has not been built on this Windows machine, which has no Docker. The GitHub Actions workflow in `.github/workflows/ci.yml` runs lint, type checks and the tests on Linux, Windows and macOS; it has not run yet, because the repository has not been pushed.
+The image is based on Playwright's official image for the same version. It has not been built on this Windows machine, which has no Docker. The GitHub Actions workflow in `.github/workflows/ci.yml` runs lint, type checks and the full test suite on Linux, Windows and macOS with Python 3.12 and 3.13, on every push, and renders the two samples.
 
 ## Project layout
 
 ```
 src/reportgen/
-  cli.py          commands, output, exit codes
-  pipeline.py     the whole render; the worker process and its limits
+  cli.py          the commands and their options
+  console.py      what the terminal shows: steps, warnings, problems, the result line
+  pipeline.py     the whole render; the worker process and its limits; --strict rejection
   worker.py       template rendering and printing passes
+  pagenumbers.py  page numbers for templates that have none
   jsonload.py     the safe JSON loader
   sourcemap.py    JSON Pointer to line and column
   schema.py       validation and plain language messages
@@ -254,6 +267,9 @@ docs/             design notes, threat model, stress test results
 ## Limits and next steps
 
 * The provided template is not in this repository yet. If it uses Jinja2 placeholders it runs unchanged. If it uses Mustache or Handlebars sections, reportgen says so and how to convert them; a second engine fits behind `engine` in `template.toml`. If it is plain HTML with sample values, it becomes a template by replacing those values with placeholders.
+* The sample from Project 1's JSON is not here yet, because that JSON has not been shared. `samples/cve-report.pdf` stands in for it: it is made from real CVE data (NVD, the CISA KEV catalog and FIRST EPSS, gathered by `scripts/build_sample.py`) in the shape Project 1 describes, and the `cve-report` template is ready for that JSON once its field names are known.
+* A template without a cover or a contents page gets neither: those come from the template. Page numbers are the exception, added when the template has none.
 * Output is tagged for screen readers but not validated against PDF/UA, and PDF/A is not produced.
+* The Docker image has not been built here, because this machine has no Docker.
 * Reports above 2,000 pages are refused by default. Memory grows by 1 to 3 MB per page, depending on the template, so very large reports need a higher `--max-memory-mb` on purpose.
 * Chromium's layout is not perfectly deterministic. On a 1,645 page report printed while every CPU thread was busy, one line on one page came out 0.25 points lower, so the hash changed ([details](docs/STRESS_RESULTS.md#one-exception-under-heavy-load)). Normal sized reports were identical in every run.
